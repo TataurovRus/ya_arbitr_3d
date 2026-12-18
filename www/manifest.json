@@ -1,0 +1,21 @@
+{
+  "name": "Я — Арбитр 3D · ВАР-Комната",
+  "short_name": "Арбитр 3D",
+  "description": "Автономный 3D-симулятор ВАР и SAOT по Правилам игры IFAB 2026/27",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a1511",
+  "theme_color": "#0a1511",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

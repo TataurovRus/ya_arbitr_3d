@@ -1,0 +1,9 @@
+{
+  "appId": "ru.yaarbitr.var3d",
+  "appName": "Я — Арбитр 3D",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#0a1511"
+  }
+}

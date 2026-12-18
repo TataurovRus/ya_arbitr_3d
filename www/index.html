@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'none';">
+<meta name="theme-color" content="#0a1511">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Я — Арбитр 3D">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Я — Арбитр 3D · ВАР-Комната</title>
+<style>
+:root{
+  --bg:#0a1511;--panel:#11211b;--panel2:#162b23;--line:#203a2f;
+  --text:#edf4f0;--muted:#89a396;--accent:#198754;--accent-hi:#28a86b;--accent-bg:rgba(25,135,84,.16);
+  --yel:#e6b94c;--yel-bg:rgba(230,185,76,.15);
+  --red:#d94848;--red-bg:rgba(217,72,72,.15);
+  --blue:#4e9af1;--blue-bg:rgba(78,154,241,.16);
+  --radius:16px;--font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+[data-theme="light"]{
+  --bg:#f2f5f3;--panel:#ffffff;--panel2:#e8efe9;--line:#d2dfd8;
+  --text:#12201a;--muted:#586d63;--accent:#146c43;--accent-hi:#198754;--accent-bg:rgba(20,108,67,.10);
+  --yel:#9e710b;--yel-bg:rgba(230,185,76,.18);
+  --red:#b82d2d;--red-bg:rgba(217,72,72,.12);
+  --blue:#1f68c1;--blue-bg:rgba(78,154,241,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--font);min-height:100dvh;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+.safe-top-mask{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40;pointer-events:none}
+.app{width:100%;max-width:780px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px))}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 11px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:#0d1814;border:1px solid var(--line);overflow:hidden;flex:0 0 36px}
+.brand-mark img{width:100%;height:100%;display:block}
+.brand-title{font-weight:800;font-size:15.5px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.brand-sub{font-size:10.5px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+.top-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.chip-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:650;white-space:nowrap}
+.chip-btn.on{border-color:var(--accent);color:var(--accent-hi);background:var(--accent-bg)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:11px;overflow:clip}
+.row-nowrap{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.title{font-size:16px;font-weight:780;margin:0 0 5px;letter-spacing:-.02em;line-height:1.3}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:750;padding:3px 8px;border-radius:7px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);white-space:nowrap;flex-shrink:0}
+.badge.green{background:var(--accent-bg);color:var(--accent-hi);border-color:rgba(25,135,84,.35)}
+.badge.yel{background:var(--yel-bg);color:var(--yel);border-color:rgba(230,185,76,.35)}
+.badge.red{background:var(--red-bg);color:var(--red);border-color:rgba(217,72,72,.35)}
+.badge.blue{background:var(--blue-bg);color:var(--blue);border-color:rgba(78,154,241,.35)}
+
+.btn{border:1px solid transparent;border-radius:12px;padding:11px 14px;font-weight:750;font-size:14px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.sec{background:var(--panel2);color:var(--text);border-color:var(--line)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.full{width:100%}
+.btn.sm{padding:7px 10px;font-size:12.5px;border-radius:9px}
+
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:650;white-space:nowrap}
+.pill.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-hi)}
+
+/* Main Menu */
+.menu-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 12px}
+.menu-head h1{margin:0;font-size:20px;font-weight:850;letter-spacing:-.025em}
+.menu-head span{font-size:11.5px;color:var(--muted);font-weight:650}
+
+.hero-card{width:100%;text-align:left;display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,rgba(25,135,84,.20) 0%,var(--panel) 62%);border:1px solid rgba(40,168,107,.40);border-radius:18px;padding:15px;color:var(--text);margin-bottom:11px;transition:transform .12s,border-color .15s}
+.hero-card:active{transform:scale(.988);border-color:var(--accent-hi)}
+.hero-ico{flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:var(--accent-bg);border:1px solid rgba(40,168,107,.4);display:grid;place-items:center;color:var(--accent-hi);font-size:22px}
+.hero-body{flex:1;min-width:0}
+.hero-name{font-size:16.5px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px}
+.hero-sub{font-size:12.2px;color:var(--muted);line-height:1.35}
+
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+.mode-tile{width:100%;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:122px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px;color:var(--text);transition:transform .12s,border-color .15s}
+.mode-tile:active{transform:scale(.978);border-color:var(--accent)}
+.tile-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.tile-ico{width:38px;height:38px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
+.tile-ico.red{background:var(--red-bg);border-color:rgba(217,72,72,.35)}
+.tile-ico.yel{background:var(--yel-bg);border-color:rgba(230,185,76,.35)}
+.tile-name{font-size:15px;font-weight:780;margin-bottom:3px}
+.tile-sub{font-size:11.8px;color:var(--muted);line-height:1.3}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}
+.stat-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 6px;text-align:center}
+.stat-box b{display:block;font-size:19px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat-box span{font-size:11px;color:var(--muted)}
+
+/* 3D VAR Monitor */
+.monitor-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#07110d;margin-bottom:11px}
+.mon-top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;background:#08120e;border-bottom:1px solid #1b3127}
+.cam-bar{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.cam-bar::-webkit-scrollbar{display:none}
+.cam-btn{border:1px solid #233d31;background:#11221b;color:#a8bfb3;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:750;white-space:nowrap}
+.cam-btn.on{background:var(--accent);border-color:var(--accent-hi);color:#fff}
+
+.viewport3d{position:relative;width:100%;aspect-ratio:16/11;min-height:240px;max-height:52vh;background:#08120e;touch-action:none;user-select:none}
+.viewport3d canvas{display:block;width:100%!important;height:100%!important}
+.vp-hint{position:absolute;left:8px;bottom:8px;background:rgba(8,18,14,.78);color:#c2d8cc;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:3px 7px;font-size:10.5px;font-weight:650;pointer-events:none}
+.vp-delta{position:absolute;right:8px;top:8px;background:rgba(8,18,14,.90);border:1px solid var(--accent-hi);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800;color:#62d198;pointer-events:none;font-variant-numeric:tabular-nums}
+.vp-delta.off{border-color:var(--red);color:#ff7b7b}
+.vp-timer{position:absolute;left:8px;top:8px;background:rgba(8,18,14,.88);border:1px solid var(--yel);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:800;color:var(--yel);font-variant-numeric:tabular-nums;pointer-events:none}
+.vp-timer.low{border-color:var(--red);color:#ff7b7b}
+
+.mon-scrub{padding:6px 10px 2px;background:#08120e;border-top:1px solid #1b3127}
+.scrub{width:100%;accent-color:var(--accent-hi);margin:0;display:block}
+.mon-hud{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px 8px;background:#08120e;flex-wrap:wrap}
+.hud-group{display:flex;align-items:center;gap:5px}
+.mbtn{border:1px solid #233d31;background:#11221b;color:#e3efe8;border-radius:7px;padding:0 9px;height:30px;font-size:12px;font-weight:750;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.mbtn.on{background:var(--accent);border-color:var(--accent-hi);color:#fff}
+.speed-seg{display:inline-flex;border:1px solid #233d31;border-radius:7px;overflow:hidden;background:#11221b}
+.speed-seg button{border:0;background:transparent;color:#a8bfb3;padding:0 8px;height:28px;font-size:11.5px;font-weight:750}
+.speed-seg button.on{background:var(--accent);color:#fff}
+
+/* Decisions */
+.step-block{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.step-block.first{margin-top:4px;padding-top:0;border-top:0}
+.step-label{font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.step-num{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:6px;background:var(--accent-bg);color:var(--accent-hi);font-size:11px;font-weight:800;border:1px solid rgba(25,135,84,.35)}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 11px;font-size:13px;font-weight:650;text-align:left;line-height:1.28;min-height:44px;display:flex;align-items:center}
+.opt-btn.sel{border-color:var(--blue);background:var(--blue-bg)}
+.opt-btn.ok{border-color:var(--accent-hi);background:var(--accent-bg)}
+.opt-btn.bad{border-color:var(--red);background:var(--red-bg)}
+
+.ar-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ar-btn{border:1px solid var(--line);border-radius:14px;padding:16px 10px;font-weight:850;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff}
+.ar-btn:active{transform:scale(.97)}
+.ar-btn.flag{background:linear-gradient(135deg,#d94848,#b32d2d);border-color:#eb6363}
+.ar-btn.play{background:linear-gradient(135deg,#198754,#146c43);border-color:#28a86b}
+.ar-btn small{font-size:11px;font-weight:600;opacity:.88}
+
+.explain-box{border-left:3px solid var(--accent-hi);background:var(--panel2);border-radius:0 11px 11px 0;padding:11px 12px;margin-top:12px;font-size:13.2px;line-height:1.45}
+.explain-box.err{border-left-color:var(--red)}
+.explain-title{font-weight:800;margin-bottom:4px}
+
+.grade-big{font-size:48px;font-weight:900;letter-spacing:-.04em;color:var(--accent-hi);line-height:1.05;margin:6px 0}
+.log-item{padding:10px 0;border-bottom:1px solid var(--line)}
+.log-item:last-child{border-bottom:0;padding-bottom:0}
+
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#173226;color:#fff;border:1px solid var(--accent);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:650;z-index:50;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div class="safe-top-mask" aria-hidden="true"></div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand" onclick="goHome()" role="button" tabindex="0">
+      <div class="brand-mark"><img src="icon-192.png" alt="Я — Арбитр 3D"></div>
+      <div>
+        <div class="brand-title">Я — Арбитр 3D</div>
+        <div class="brand-sub">ВАР-КОМНАТА · IFAB 2026/27</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="chip-btn hidden" id="backHomeBtn" onclick="goHome()">← Меню</button>
+      <button class="chip-btn on" id="soundBtn" onclick="toggleSound()" aria-label="Звук">🔊</button>
+      <button class="chip-btn" id="themeBtn" onclick="toggleTheme()">Светлая</button>
+    </div>
+  </header>
+
+  <!-- ==================== SCREEN 1: MAIN MENU ==================== -->
+  <section id="scr-home">
+    <div class="menu-head">
+      <h1>3D ВАР-Комната</h1>
+      <span>24 эпизода · 360° обзор</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><b id="stSolved">0/24</b><span>решено 3D</span></div>
+      <div class="stat-box"><b id="stExam">—</b><span>рекорд экзамена</span></div>
+      <div class="stat-box"><b id="stAr">—</b><span>3D Флаг AR</span></div>
+    </div>
+
+    <button class="hero-card" onclick="openVarRoom()">
+      <div class="hero-ico">🎥</div>
+      <div class="hero-body">
+        <div class="row-nowrap" style="margin-bottom:3px">
+          <span class="hero-name">ВАР-Комната · Свободный разбор</span>
+          <span class="badge green">24 эп.</span>
+        </div>
+        <div class="hero-sub">Офсайды SAOT, чистые и грубые подкаты, симуляция, руки, задержки, линия ворот и 11-метровые. Вращайте 3D-камеру на 360°!</div>
+      </div>
+    </button>
+
+    <div class="mode-grid">
+      <button class="mode-tile" onclick="startExam()">
+        <div class="tile-head">
+          <div class="tile-ico red">⏱</div>
+          <span class="badge red">8 эп · 35с</span>
+        </div>
+        <div>
+          <div class="tile-name">Экзамен ВАР</div>
+          <div class="tile-sub">Случайная смена под давлением таймера и оценка инспектора</div>
+        </div>
+      </button>
+
+      <button class="mode-tile" onclick="startAr3d()">
+        <div class="tile-head">
+          <div class="tile-ico yel">🚩</div>
+          <span class="badge yel">6 моментов</span>
+        </div>
+        <div>
+          <div class="tile-name">3D Флаг AR</div>
+          <div class="tile-sub">Реакция с бровки + 3D SAOT стоп-кадр в сантиметрах</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="card" style="padding:12px 13px">
+      <div class="row-nowrap small">
+        <span class="muted">Управление в 3D: <b>1 палец</b> — вращение, <b>2 пальца</b> — зум</span>
+        <button class="chip-btn" onclick="reset3dStats()">Сброс</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: 3D STAGE (SHARED BY VAR ROOM, EXAM & 3D AR) ==================== -->
+  <section id="scr-stage" class="hidden">
+    <!-- Category pills (only in Free VAR Room) -->
+    <div id="catBar" class="pills"></div>
+
+    <div class="card">
+      <div class="row-nowrap" style="margin-bottom:8px">
+        <span class="badge green" id="epBadge">Эпизод 1 / 24</span>
+        <div class="hud-group">
+          <span class="badge" id="epMeta">14' · Офсайды</span>
+          <button class="chip-btn" id="randBtn" onclick="randomVarEp()" style="padding:4px 9px">🎲</button>
+        </div>
+      </div>
+
+      <div class="title" id="epTitle">Передача в разрез</div>
+      <div class="small muted" id="epContext" style="margin-bottom:10px"></div>
+
+      <!-- 3D Monitor -->
+      <div class="monitor-wrap">
+        <div class="mon-top">
+          <div class="cam-bar" id="camBar">
+            <button class="cam-btn on" data-cam="tv" onclick="setCamPreset('tv')">ТВ</button>
+            <button class="cam-btn" data-cam="line" onclick="setCamPreset('line')">Линия</button>
+            <button class="cam-btn" data-cam="close" onclick="setCamPreset('close')">Крупно</button>
+            <button class="cam-btn" data-cam="gk" onclick="setCamPreset('gk')">Вратарь</button>
+          </div>
+          <button class="cam-btn" id="saotToggleBtn" onclick="toggleSaotView()">SAOT-вид</button>
+        </div>
+
+        <div class="viewport3d" id="viewport3d">
+          <div class="vp-timer hidden" id="vpTimer">35 с</div>
+          <div class="vp-delta hidden" id="vpDelta">+9 см · ВНЕ ИГРЫ</div>
+          <div class="vp-hint" id="vpHint">1 палец — вращать 360° · 2 — зум</div>
+        </div>
+
+        <div class="mon-scrub" id="scrubWrap">
+          <input type="range" id="timeScrub" class="scrub" min="0" max="1000" value="0">
+        </div>
+
+        <div class="mon-hud" id="varHudBar">
+          <div class="hud-group">
+            <button class="mbtn on" id="playBtn" onclick="togglePlay()">⏸</button>
+            <button class="mbtn" onclick="replayEp()" aria-label="Сначала">↺</button>
+            <button class="mbtn" onclick="stepFrame(-1)">‹ -1к</button>
+            <button class="mbtn" onclick="stepFrame(1)">+1к ›</button>
+            <button class="mbtn" onclick="snapKeyFrame()" title="Ключевой кадр">🎯</button>
+          </div>
+          <div class="speed-seg">
+            <button id="spd015" onclick="setSpd(0.15)">0.15x</button>
+            <button id="spd05" onclick="setSpd(0.5)">0.5x</button>
+            <button id="spd1" class="on" onclick="setSpd(1)">1x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VAR Room / Exam Decision Panel -->
+      <div id="decisionPanel">
+        <div class="step-block first" id="stepRes">
+          <div class="step-label"><span class="step-num">1</span> Решение арбитра</div>
+          <div class="opt-grid" id="resOpts"></div>
+        </div>
+        <div class="step-block hidden" id="stepCard">
+          <div class="step-label"><span class="step-num">2</span> Дисциплинарная санкция</div>
+          <div class="opt-grid" id="cardOpts"></div>
+        </div>
+        <div id="confirmWrap" class="hidden" style="margin-top:14px">
+          <button class="btn full" id="confirmBtn" onclick="confirmDecision()" disabled>Вынести вердикт</button>
+        </div>
+      </div>
+
+      <!-- 3D AR Blitz Buttons -->
+      <div id="arBlitzPanel" class="hidden">
+        <div class="small muted" style="text-align:center" id="arPhaseTxt">Держите линию защитника — ждите момент паса...</div>
+        <div class="ar-actions">
+          <button class="ar-btn flag" onclick="arBlitzAnswer(true)">
+            <span>🚩 ФЛАГ</span>
+            <small>Вне игры</small>
+          </button>
+          <button class="ar-btn play" onclick="arBlitzAnswer(false)">
+            <span>▶ ИГРАЕМ</span>
+            <small>Чисто</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Forensic Feedback -->
+      <div id="feedbackBox" class="hidden"></div>
+
+      <!-- Next / Navigation Row -->
+      <div id="nextWrap" class="hidden" style="margin-top:12px">
+        <div class="row-nowrap" style="gap:8px">
+          <button class="btn sec sm" id="prevEpBtn" onclick="stepEpisode(-1)">← Пред.</button>
+          <button class="btn" style="flex:1" id="nextEpBtn" onclick="nextEpisode()">Следующий эпизод →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: SUMMARY (EXAM / AR BLITZ) ==================== -->
+  <section id="scr-summary" class="hidden">
+    <div class="card" style="text-align:center">
+      <span class="badge green" id="sumTag">СМЕНА ЗАВЕРШЕНА</span>
+      <div class="grade-big" id="sumBig">8.6</div>
+      <div class="title" id="sumTitle">Уверенный уровень ВАР!</div>
+      <div class="stats-grid" style="margin-top:12px">
+        <div class="stat-box"><b id="sumOk">0/8</b><span>точно</span></div>
+        <div class="stat-box"><b id="sumExtra">—</b><span id="sumExtraLbl">оценка</span></div>
+        <div class="stat-box"><b id="sumMode">Экзамен</b><span>режим</span></div>
+      </div>
+      <div class="row-nowrap" style="gap:8px;margin-top:10px">
+        <button class="btn sec" style="flex:1" onclick="goHome()">Главное меню</button>
+        <button class="btn" style="flex:1" onclick="restartCurrentMode()">Сыграть ещё</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title" style="font-size:15px">Протокол инспектора</div>
+      <div id="sumLog"></div>
+    </div>
+  </section>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="three.min.js"></script>
+<script src="episodes-3d.js"></script>
+<script>
+"use strict";
+
+/* =========================================================
+   STATE, AUDIO & THEME
+   ========================================================= */
+const STORE_KEY = "ya_arbitr_3d_v1";
+const DEF_STATE = {theme:"dark", sound:true, solved:{}, bestExam:0, bestAr:0};
+function loadState(){
+  try{ return Object.assign(structuredClone(DEF_STATE), JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); }
+  catch(e){ return structuredClone(DEF_STATE); }
+}
+let state = loadState();
+function saveState(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+
+let audioCtx = null;
+function playWhistle(kind){
+  try{ if(navigator.vibrate) navigator.vibrate(kind==="double" ? [55,45,55] : 50); }catch(e){}
+  if(!state.sound) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!audioCtx) audioCtx = new AC();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const chirp = (st, len, fq) => {
+      const o = audioCtx.createOscillator(), l = audioCtx.createOscillator();
+      const lg = audioCtx.createGain(), g = audioCtx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(fq, st);
+      l.frequency.value = 34; lg.gain.value = 130;
+      l.connect(lg); lg.connect(o.frequency);
+      g.gain.setValueAtTime(0.001, st); g.gain.linearRampToValueAtTime(0.15, st+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, st+len);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(st); l.start(st); o.stop(st+len+0.01); l.stop(st+len+0.01);
+    };
+    chirp(now, kind==="long"?0.38:0.18, 2900);
+    if(kind==="double") chirp(now+0.17, 0.20, 3040);
+  }catch(e){}
+}
+
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "Светлая" : "Тёмная";
+}
+function toggleTheme(){ state.theme = state.theme==="dark"?"light":"dark"; applyTheme(); saveState(); }
+function applySound(){
+  const b = document.getElementById("soundBtn");
+  b.textContent = state.sound ? "🔊" : "🔇";
+  b.classList.toggle("on", !!state.sound);
+}
+function toggleSound(){
+  state.sound = !state.sound; applySound(); saveState();
+  if(state.sound) playWhistle("short");
+}
+let toastT = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.add("hidden"), 2100);
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function lerp(a,b,t){ return a + (b-a)*Math.max(0,Math.min(1,t)); }
+
+/* =========================================================
+   3D ENGINE (THREE.JS r149 — MID-POLY SCULPTED MANNEQUINS + SAOT)
+   ========================================================= */
+let renderer, scene, camera, vpEl;
+let pitchGroup, saotFloor, goalGroup;
+let players = {}; // att, att2, def, def2, passer, gk
+let ballMesh, jerseyPullMesh;
+let saotDefWall, saotAttWall, contactRing, armpitRing, sightConeMesh, skidMesh, turfBits = [];
+let saotViewOn = false;
+
+// Orbit camera state with smooth damping
+const camCtrl = {
+  theta: 1.57, phi: 1.15, radius: 9.5,
+  tTheta: 1.57, tPhi: 1.15, tRadius: 9.5,
+  target: new THREE.Vector3(6, 0.9, 0),
+  tTarget: new THREE.Vector3(6, 0.9, 0)
+};
+
+function makeJerseyTex(mainHex, stripeHex, numStr, txtHex){
+  const cv = document.createElement("canvas");
+  cv.width = 256; cv.height = 256;
+  const c = cv.getContext("2d");
+  c.fillStyle = mainHex; c.fillRect(0,0,256,256);
+  if(stripeHex){
+    c.fillStyle = stripeHex;
+    for(let x=0;x<256;x+=42) c.fillRect(x,0,18,256);
+  }
+  c.fillStyle = txtHex || "#111";
+  c.font = "900 74px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(numStr, 64, 134);
+  c.fillText(numStr, 192, 134);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function makePitchTex(){
+  const cv = document.createElement("canvas");
+  cv.width = 1024; cv.height = 512;
+  const c = cv.getContext("2d");
+  for(let i=0;i<16;i++){
+    c.fillStyle = i%2===0 ? "#1b5e38" : "#216e43";
+    c.fillRect(i*64, 0, 64, 512);
+  }
+  c.strokeStyle = "rgba(255,255,255,0.88)"; c.lineWidth = 4;
+  // Outer border (pitch x in [-16..14] -> 30m visible half, z in [-14..14] -> 28m width)
+  const mapX = x => ((x + 16) / 32) * 1024;
+  const mapZ = z => ((z + 14) / 28) * 512;
+  // Goal line at x = 14
+  c.beginPath();
+  c.moveTo(mapX(14), mapZ(-13.5)); c.lineTo(mapX(14), mapZ(13.5));
+  // Touchlines
+  c.moveTo(mapX(-15.5), mapZ(-13.5)); c.lineTo(mapX(14), mapZ(-13.5));
+  c.moveTo(mapX(-15.5), mapZ(13.5)); c.lineTo(mapX(14), mapZ(13.5));
+  // Penalty box (16.5m deep -> x = -2.5 to 14, width 22m -> z = -11 to 11)
+  c.moveTo(mapX(-2.5), mapZ(-10.5)); c.lineTo(mapX(14), mapZ(-10.5));
+  c.moveTo(mapX(-2.5), mapZ(10.5)); c.lineTo(mapX(14), mapZ(10.5));
+  c.moveTo(mapX(-2.5), mapZ(-10.5)); c.lineTo(mapX(-2.5), mapZ(10.5));
+  // Goal area (5.5m deep -> x = 8.5 to 14, z = -5.5 to 5.5)
+  c.moveTo(mapX(8.5), mapZ(-5.5)); c.lineTo(mapX(14), mapZ(-5.5));
+  c.moveTo(mapX(8.5), mapZ(5.5)); c.lineTo(mapX(14), mapZ(5.5));
+  c.moveTo(mapX(8.5), mapZ(-5.5)); c.lineTo(mapX(8.5), mapZ(5.5));
+  // Halfway line at x = -11
+  c.moveTo(mapX(-11), mapZ(-13.5)); c.lineTo(mapX(-11), mapZ(13.5));
+  c.stroke();
+
+  // Penalty spot at x = 3.0 (11m from goal line x = 14)
+  c.fillStyle = "#fff";
+  c.beginPath(); c.arc(mapX(3.0), mapZ(0), 5, 0, Math.PI*2); c.fill();
+  // Penalty arc
+  c.beginPath();
+  c.arc(mapX(3.0), mapZ(0), (9.15/32)*1024, Math.PI*0.72, Math.PI*1.28);
+  c.stroke();
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function makeBallTex(){
+  const cv = document.createElement("canvas");
+  cv.width = 256; cv.height = 128;
+  const c = cv.getContext("2d");
+  c.fillStyle = "#f4f7f5"; c.fillRect(0,0,256,128);
+  c.fillStyle = "#1a2420";
+  for(let y=18;y<128;y+=44){
+    for(let x=20;x<256;x+=48){
+      c.beginPath(); c.arc(x + ((y%88)?22:0), y, 12, 0, Math.PI*2); c.fill();
+    }
+  }
+  return new THREE.CanvasTexture(cv);
+}
+
+/* Sculpted Mid-Poly Athletic Mannequin Rig */
+function createPlayer3D(cfg){
+  const root = new THREE.Group();
+  const pelvis = new THREE.Group();
+  pelvis.position.y = 0.94;
+  root.add(pelvis);
+
+  const skinMat = new THREE.MeshStandardMaterial({color: 0xe6c8b0, roughness: 0.58});
+  const armLowMat = new THREE.MeshStandardMaterial({color: 0xe6c8b0, roughness: 0.55});
+  const jerseyMat = new THREE.MeshStandardMaterial({
+    map: makeJerseyTex(cfg.jersey, cfg.stripe, cfg.num, cfg.numCol),
+    roughness: 0.62
+  });
+  const shortsMat = new THREE.MeshStandardMaterial({color: cfg.shorts, roughness: 0.7});
+  const sockMat = new THREE.MeshStandardMaterial({color: cfg.sock, roughness: 0.68});
+  const bootMat = new THREE.MeshStandardMaterial({color: cfg.boot || 0x161c19, roughness: 0.35});
+  const studMat = new THREE.MeshStandardMaterial({color: 0xe8eef0, metalness: 0.6, roughness: 0.3});
+
+  // Sculpted Lathe Torso (athletic V-taper!)
+  const torsoPts = [
+    new THREE.Vector2(0.01, -0.02),
+    new THREE.Vector2(0.165, 0.02),
+    new THREE.Vector2(0.145, 0.14),
+    new THREE.Vector2(0.175, 0.34),
+    new THREE.Vector2(0.215, 0.49),
+    new THREE.Vector2(0.185, 0.55),
+    new THREE.Vector2(0.08, 0.57)
+  ];
+  const torsoGeo = new THREE.LatheGeometry(torsoPts, 18);
+  torsoGeo.scale(1.0, 1.0, 0.72);
+  const torso = new THREE.Mesh(torsoGeo, jerseyMat);
+  torso.castShadow = true;
+  pelvis.add(torso);
+
+  // Pelvis / Shorts hip block
+  const hipGeo = new THREE.SphereGeometry(0.165, 14, 10);
+  hipGeo.scale(1.05, 0.82, 0.76);
+  const hipMesh = new THREE.Mesh(hipGeo, shortsMat);
+  hipMesh.position.y = -0.03;
+  pelvis.add(hipMesh);
+
+  // Neck + Smooth Sculpted Head
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.10, 12), skinMat);
+  neck.position.y = 0.60;
+  pelvis.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.112, 16, 14), skinMat);
+  head.scale.set(0.92, 1.08, 0.98);
+  head.position.set(0.01, 0.73, 0);
+  head.castShadow = true;
+  pelvis.add(head);
+
+  // Build articulated arm (shoulder -> upper arm sleeve -> elbow -> lower arm [non-playable in SAOT!] -> hand)
+  function makeArm(side){
+    const sh = new THREE.Group();
+    sh.position.set(0, 0.49, side * 0.215);
+    const shBall = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), jerseyMat);
+    sh.add(shBall);
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.16, 12), jerseyMat);
+    sleeve.position.y = -0.08;
+    sh.add(sleeve);
+    const upArm = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.040, 0.14, 12), armLowMat);
+    upArm.position.y = -0.21;
+    sh.add(upArm);
+
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.28;
+    sh.add(elbow);
+    const lowArm = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.030, 0.25, 12), armLowMat);
+    lowArm.position.y = -0.125;
+    lowArm.castShadow = true;
+    elbow.add(lowArm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), cfg.isGk ? new THREE.MeshStandardMaterial({color:0xffffff}) : armLowMat);
+    hand.scale.set(1.1, 1.25, 0.65);
+    hand.position.y = -0.27;
+    elbow.add(hand);
+
+    pelvis.add(sh);
+    return {sh, elbow, hand};
+  }
+
+  // Build articulated leg (hip -> thigh -> knee -> shin/sock -> boot + 4 visible studs!)
+  function makeLeg(side){
+    const hip = new THREE.Group();
+    hip.position.set(0, -0.06, side * 0.095);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.060, 0.41, 14), shortsMat);
+    thigh.position.y = -0.205; thigh.castShadow = true;
+    hip.add(thigh);
+
+    const knee = new THREE.Group();
+    knee.position.y = -0.41;
+    hip.add(knee);
+    const kBall = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10), skinMat);
+    knee.add(kBall);
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.038, 0.41, 14), sockMat);
+    shin.position.y = -0.205; shin.castShadow = true;
+    knee.add(shin);
+
+    const ankle = new THREE.Group();
+    ankle.position.y = -0.41;
+    knee.add(ankle);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.075, 0.095), bootMat);
+    boot.position.set(0.045, -0.03, 0);
+    boot.castShadow = true;
+    ankle.add(boot);
+    // 4 visible metallic cleats under boot!
+    [[-0.04,-0.025],[-0.04,0.025],[0.10,-0.025],[0.10,0.025]].forEach(([sx,sz])=>{
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.006, 0.028, 6), studMat);
+      st.position.set(sx, -0.075, sz);
+      ankle.add(st);
+    });
+
+    pelvis.add(hip);
+    return {hip, knee, ankle, boot, kBall};
+  }
+
+  const lArm = makeArm(-1), rArm = makeArm(1);
+  const lLeg = makeLeg(-1), rLeg = makeLeg(1);
+
+  // Playable body probes for live 3D SAOT measurement (NEVER includes lower arms/hands!)
+  const saotProbes = [head, lArm.sh, rArm.sh, lLeg.knee, rLeg.knee, lLeg.boot, rLeg.boot];
+  const groundProbes = [lLeg.boot, rLeg.boot, lLeg.kBall, rLeg.kBall, lArm.hand, rArm.hand, pelvis];
+
+  return {root, pelvis, torso, head, lArm, rArm, lLeg, rLeg, armLowMat, skinMat, bootMat, saotProbes, groundProbes, isGk: !!cfg.isGk};
+}
+
+function resetPose(p){
+  p.root.position.set(0, 0, 0);
+  p.root.rotation.set(0, 0, 0);
+  p.pelvis.position.set(0, 0.94, 0);
+  p.pelvis.rotation.set(0, 0, 0);
+  [p.lArm, p.rArm].forEach(a => { a.sh.rotation.set(0,0,0); a.elbow.rotation.set(0,0,0); });
+  [p.lLeg, p.rLeg].forEach(l => { l.hip.rotation.set(0,0,0); l.knee.rotation.set(0,0,0); l.ankle.rotation.set(0,0,0); });
+}
+
+function poseRun(p, phase, speedAmp){
+  const a = speedAmp == null ? 1 : speedAmp;
+  const s = Math.sin(phase) * a, c = Math.cos(phase) * a;
+  p.pelvis.position.y = 0.92 + Math.abs(s) * 0.05;
+  p.pelvis.rotation.z = -0.14 * a; // athletic forward lean along +X
+  p.pelvis.rotation.y = s * 0.14;
+  p.lLeg.hip.rotation.z = s * 0.72;
+  p.lLeg.knee.rotation.z = -Math.max(0, -c) * 0.85 - 0.12;
+  p.rLeg.hip.rotation.z = -s * 0.72;
+  p.rLeg.knee.rotation.z = -Math.max(0, c) * 0.85 - 0.12;
+  p.lArm.sh.rotation.z = -s * 0.65;
+  p.lArm.elbow.rotation.z = 0.65;
+  p.rArm.sh.rotation.z = s * 0.65;
+  p.rArm.elbow.rotation.z = 0.65;
+}
+
+/* Strict Ground Clamp: guarantees NO limb or boot ever sinks below y = 0.025! */
+const _tmpV = new THREE.Vector3();
+function enforceGroundClamp(p){
+  p.root.updateMatrixWorld(true);
+  let minY = 99;
+  for(const obj of p.groundProbes){
+    obj.getWorldPosition(_tmpV);
+    const pad = (obj === p.pelvis) ? 0.18 : 0.05;
+    if(_tmpV.y - pad < minY) minY = _tmpV.y - pad;
+  }
+  if(minY < 0.02){
+    p.root.position.y += (0.02 - minY);
+    p.root.updateMatrixWorld(true);
+  }
+}
+
+function getMaxPlayableX(p){
+  p.root.updateMatrixWorld(true);
+  let maxX = -999;
+  for(const obj of p.saotProbes){
+    obj.getWorldPosition(_tmpV);
+    const pad = (obj === p.lLeg.boot || obj === p.rLeg.boot) ? 0.12 : 0.09;
+    if(_tmpV.x + pad > maxX) maxX = _tmpV.x + pad;
+  }
+  return maxX;
+}
+
+function init3D(){
+  vpEl = document.getElementById("viewport3d");
+  if(typeof THREE === "undefined"){
+    vpEl.innerHTML = '<div style="padding:24px;text-align:center;color:#ff8a8a;font-size:13px">Не найден локальный файл <b>three.min.js</b>.<br>Соберите проект через GitHub Actions — он скопируется автоматически.</div>';
+    return;
+  }
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x091611);
+  scene.fog = new THREE.Fog(0x091611, 22, 48);
+
+  camera = new THREE.PerspectiveCamera(42, vpEl.clientWidth / vpEl.clientHeight, 0.1, 100);
+
+  renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "high-performance"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  vpEl.insertBefore(renderer.domElement, vpEl.firstChild);
+
+  // Clean broadcast lighting
+  scene.add(new THREE.HemisphereLight(0xdff5ea, 0x163826, 0.85));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.95);
+  sun.position.set(8, 18, 12);
+  sun.castShadow = true;
+  sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
+  sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+  sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+  scene.add(sun);
+
+  // Pitch floor (realistic mowed grass)
+  pitchGroup = new THREE.Group();
+  const pitchMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(32, 28),
+    new THREE.MeshStandardMaterial({map: makePitchTex(), roughness: 0.92})
+  );
+  pitchMesh.rotation.x = -Math.PI / 2;
+  pitchMesh.receiveShadow = true;
+  pitchGroup.add(pitchMesh);
+  scene.add(pitchGroup);
+
+  // Clean FIFA SAOT blue floor (shown in SAOT view)
+  saotFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(46, 40),
+    new THREE.MeshStandardMaterial({color: 0x3b6fa8, roughness: 0.85})
+  );
+  saotFloor.rotation.x = -Math.PI / 2;
+  saotFloor.position.y = 0.003;
+  saotFloor.receiveShadow = true;
+  saotFloor.visible = false;
+  scene.add(saotFloor);
+
+  // Clean lightweight 3D Goal at x = 14 (no noisy dense net!)
+  goalGroup = new THREE.Group();
+  const postMat = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.3});
+  const gX = 14.0, gHalfW = 3.66, gH = 2.44, gDepth = 1.65;
+  const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,gH,12), postMat);
+  pL.position.set(gX, gH/2, -gHalfW); pL.castShadow = true; goalGroup.add(pL);
+  const pR = pL.clone(); pR.position.z = gHalfW; goalGroup.add(pR);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,gHalfW*2+0.12,12), postMat);
+  bar.rotation.x = Math.PI/2; bar.position.set(gX, gH, 0); bar.castShadow = true; goalGroup.add(bar);
+  // Subtle light back frame & translucent net sheets
+  const netMat = new THREE.MeshBasicMaterial({color: 0xeaf4ef, transparent: true, opacity: 0.14, side: THREE.DoubleSide});
+  const backNet = new THREE.Mesh(new THREE.PlaneGeometry(gHalfW*2, gH), netMat);
+  backNet.rotation.y = Math.PI/2; backNet.position.set(gX + gDepth, gH/2, 0); goalGroup.add(backNet);
+  const roofNet = new THREE.Mesh(new THREE.PlaneGeometry(gDepth, gHalfW*2), netMat);
+  roofNet.rotation.x = Math.PI/2; roofNet.position.set(gX + gDepth/2, gH, 0); goalGroup.add(roofNet);
+  const sideNetL = new THREE.Mesh(new THREE.PlaneGeometry(gDepth, gH), netMat);
+  sideNetL.position.set(gX + gDepth/2, gH/2, -gHalfW); goalGroup.add(sideNetL);
+  const sideNetR = sideNetL.clone(); sideNetR.position.z = gHalfW; goalGroup.add(sideNetR);
+  scene.add(goalGroup);
+
+  // Create reusable sculpted 3D players
+  players.att = createPlayer3D({jersey:"#f4fbf7", stripe:"#7ec8e3", num:"9", numCol:"#10221a", shorts:0x1b2d3b, sock:0xf0f6f3, boot:0x22b573});
+  players.att2 = createPlayer3D({jersey:"#f4fbf7", stripe:"#7ec8e3", num:"11", numCol:"#10221a", shorts:0x1b2d3b, sock:0xf0f6f3, boot:0x22b573});
+  players.passer = createPlayer3D({jersey:"#f4fbf7", stripe:"#7ec8e3", num:"10", numCol:"#10221a", shorts:0x1b2d3b, sock:0xf0f6f3, boot:0x1a221e});
+  players.def = createPlayer3D({jersey:"#d94848", stripe:"#b83232", num:"4", numCol:"#ffffff", shorts:0x261616, sock:0xc93838, boot:0x151a18});
+  players.def2 = createPlayer3D({jersey:"#d94848", stripe:"#b83232", num:"5", numCol:"#ffffff", shorts:0x261616, sock:0xc93838, boot:0x151a18});
+  players.gk = createPlayer3D({jersey:"#e6b94c", stripe:null, num:"1", numCol:"#151a14", shorts:0x1d1d16, sock:0xe6b94c, boot:0x151a18, isGk:true});
+  Object.values(players).forEach(p => scene.add(p.root));
+
+  // Rotating 3D Soccer Ball
+  ballMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.115, 20, 16),
+    new THREE.MeshStandardMaterial({map: makeBallTex(), roughness: 0.42})
+  );
+  ballMesh.castShadow = true;
+  scene.add(ballMesh);
+
+  // Stretched jersey cloth pull geometry
+  jerseyPullMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.03, 0.075, 0.55, 8),
+    new THREE.MeshStandardMaterial({color: 0xf0f8f4, roughness: 0.7})
+  );
+  jerseyPullMesh.visible = false;
+  scene.add(jerseyPullMesh);
+
+  // Forensic Overlays (STRICTLY HIDDEN before user verdict!)
+  const wallGeo = new THREE.PlaneGeometry(18, 2.2);
+  saotDefWall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({color: 0x3b82f6, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false}));
+  saotDefWall.rotation.y = Math.PI/2; saotDefWall.position.y = 1.1; saotDefWall.visible = false;
+  scene.add(saotDefWall);
+
+  saotAttWall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({color: 0xef4444, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false}));
+  saotAttWall.rotation.y = Math.PI/2; saotAttWall.position.y = 1.1; saotAttWall.visible = false;
+  scene.add(saotAttWall);
+
+  contactRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.24, 0.025, 10, 24),
+    new THREE.MeshBasicMaterial({color: 0x28a86b})
+  );
+  contactRing.visible = false; scene.add(contactRing);
+
+  armpitRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.16, 0.018, 8, 20),
+    new THREE.MeshBasicMaterial({color: 0x28a86b})
+  );
+  armpitRing.rotation.x = Math.PI/2; armpitRing.visible = false; scene.add(armpitRing);
+
+  sightConeMesh = new THREE.Mesh(
+    new THREE.ConeGeometry(1.1, 8.5, 16, 1, true),
+    new THREE.MeshBasicMaterial({color: 0xe6b94c, transparent: true, opacity: 0.20, side: THREE.DoubleSide, depthWrite: false})
+  );
+  sightConeMesh.visible = false; scene.add(sightConeMesh);
+
+  skidMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.8, 0.22),
+    new THREE.MeshBasicMaterial({color: 0x0b2a17, transparent: true, opacity: 0.65})
+  );
+  skidMesh.rotation.x = -Math.PI/2; skidMesh.position.y = 0.008; skidMesh.visible = false;
+  scene.add(skidMesh);
+
+  // Turf particles for slide tackles
+  const bitGeo = new THREE.BoxGeometry(0.045, 0.03, 0.045);
+  const bitMat = new THREE.MeshStandardMaterial({color: 0x247846});
+  for(let i=0;i<10;i++){
+    const b = new THREE.Mesh(bitGeo, bitMat);
+    b.visible = false; scene.add(b); turfBits.push(b);
+  }
+
+  bindOrbitGestures();
+  window.addEventListener("resize", resize3D);
+}
+
+function resize3D(){
+  if(!renderer || !vpEl || vpEl.clientWidth === 0) return;
+  camera.aspect = vpEl.clientWidth / vpEl.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
+}
+
+/* Custom Touch + Mouse 360° Orbit & Pinch Zoom */
+function bindOrbitGestures(){
+  const el = renderer.domElement;
+  let pts = new Map();
+  let lastDist = 0, lastX = 0, lastY = 0;
+
+  el.addEventListener("pointerdown", e => {
+    el.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if(pts.size === 1){ lastX = e.clientX; lastY = e.clientY; }
+    else if(pts.size === 2){
+      const arr = Array.from(pts.values());
+      lastDist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+    }
+  });
+  el.addEventListener("pointermove", e => {
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if(pts.size === 1){
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      camCtrl.tTheta -= dx * 0.0085;
+      camCtrl.tPhi = Math.max(0.18, Math.min(1.48, camCtrl.tPhi - dy * 0.0075));
+    } else if(pts.size === 2){
+      const arr = Array.from(pts.values());
+      const dist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+      if(lastDist > 0){
+        camCtrl.tRadius = Math.max(2.1, Math.min(18.5, camCtrl.tRadius * (lastDist / dist)));
+      }
+      lastDist = dist;
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); if(pts.size < 2) lastDist = 0; };
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+  el.addEventListener("wheel", e => {
+    e.preventDefault();
+    camCtrl.tRadius = Math.max(2.1, Math.min(18.5, camCtrl.tRadius + e.deltaY * 0.008));
+  }, {passive: false});
+}
+
+function applySaotVisuals(on){
+  saotViewOn = !!on;
+  document.getElementById("saotToggleBtn").classList.toggle("on", saotViewOn);
+  if(!scene) return;
+  scene.background.setHex(saotViewOn ? 0x2a5282 : 0x091611);
+  scene.fog.color.setHex(saotViewOn ? 0x2a5282 : 0x091611);
+  pitchGroup.visible = !saotViewOn;
+  saotFloor.visible = saotViewOn;
+  // Darken non-playable lower arms in SAOT view (FIFA style!)
+  Object.values(players).forEach(p => {
+    if(p.isGk) return;
+    p.armLowMat.color.setHex(saotViewOn ? 0x162238 : 0xe6c8b0);
+  });
+}
+function toggleSaotView(){ applySaotVisuals(!saotViewOn); }
+
+/* =========================================================
+   3D SCENE CHOREOGRAPHY FOR ALL 14 EPISODE TYPES
+   ========================================================= */
+let currentFocus = new THREE.Vector3(6, 0.9, 0);
+let liveDeltaInfo = null;
+
+function hideAllHelpers(){
+  Object.values(players).forEach(p => { p.root.visible = false; resetPose(p); });
+  ballMesh.visible = true;
+  jerseyPullMesh.visible = false;
+  saotDefWall.visible = false;
+  saotAttWall.visible = false;
+  contactRing.visible = false;
+  armpitRing.visible = false;
+  sightConeMesh.visible = false;
+  skidMesh.visible = false;
+  turfBits.forEach(b => b.visible = false);
+  liveDeltaInfo = null;
+}
+
+function updateScene3D(ep, t, revealForensics){
+  if(!scene || !ep) return;
+  hideAllHelpers();
+  const tp = ep.keyT || 0.48;
+  const par = ep.params || {};
+  const ty = ep.type;
+
+  // Always show GK in goal by default
+  players.gk.root.visible = true;
+  players.gk.root.position.set(13.5, 0, 0);
+  players.gk.root.rotation.y = Math.PI; // facing -X
+
+  if(ty === "offside_run"){
+    const defBaseX = 6.2;
+    const isCome = !!par.comeback;
+    const defX = t < tp ? lerp(defBaseX + (isCome?0.8:-1.4), defBaseX, t/tp) : lerp(defBaseX, defBaseX + (isCome?-0.7:1.8), (t-tp)/(1-tp));
+    const attPassX = defBaseX + (par.attOffset || 0.14);
+    const attX = isCome
+      ? (t < tp ? lerp(attPassX + 2.2, attPassX, t/tp) : lerp(attPassX, attPassX - 2.6, (t-tp)/(1-tp)))
+      : (t < tp ? lerp(attPassX - 2.4, attPassX, t/tp) : lerp(attPassX, attPassX + 3.4, (t-tp)/(1-tp)));
+
+    players.def.root.visible = true;
+    players.def.root.position.set(defX, 0, 1.0);
+    players.def.root.rotation.y = isCome ? Math.PI : 0;
+    poseRun(players.def, t * 14, 0.9);
+    enforceGroundClamp(players.def);
+
+    players.def2.root.visible = true;
+    players.def2.root.position.set(defX - 1.1, 0, -2.2);
+    players.def2.root.rotation.y = isCome ? Math.PI : 0;
+    poseRun(players.def2, t * 14 + 1.5, 0.85);
+    enforceGroundClamp(players.def2);
+
+    players.att.root.visible = true;
+    players.att.root.position.set(attX, 0, -0.5);
+    players.att.root.rotation.y = isCome ? Math.PI : 0;
+    poseRun(players.att, t * 15 + 0.6, 1.0);
+    if(par.armTrap){
+      players.att.rArm.sh.rotation.z = 1.42;
+      players.att.rArm.elbow.rotation.z = 0.08;
+    }
+    enforceGroundClamp(players.att);
+
+    players.passer.root.visible = true;
+    players.passer.root.position.set(-2.2, 0, 2.6);
+    poseRun(players.passer, t * 10, t > tp - 0.06 && t < tp + 0.08 ? 0.3 : 0.7);
+    if(t > tp - 0.06 && t < tp + 0.08){
+      players.passer.rLeg.hip.rotation.z = 0.95;
+      players.passer.rLeg.knee.rotation.z = -0.15;
+    }
+    enforceGroundClamp(players.passer);
+
+    if(t < tp){
+      ballMesh.position.set(-1.7, 0.12, 2.5);
+    } else {
+      const k = (t - tp) / (1 - tp);
+      const bx = lerp(-1.7, attX + (isCome?-0.4:0.5), k);
+      const bz = lerp(2.5, -0.5, k);
+      ballMesh.position.set(bx, 0.12 + Math.sin(k*Math.PI)*1.1, bz);
+      ballMesh.rotation.z -= 0.25;
+    }
+
+    currentFocus.set((defX + attX) * 0.5, 1.0, 0.1);
+
+    if(revealForensics){
+      const dMax = getMaxPlayableX(players.def);
+      const aMax = getMaxPlayableX(players.att);
+      saotDefWall.position.x = dMax; saotDefWall.visible = true;
+      saotAttWall.position.x = aMax; saotAttWall.visible = true;
+      saotAttWall.material.color.setHex(aMax > dMax ? 0xef4444 : 0x28a86b);
+      const cm = Math.round((aMax - dMax) * 100);
+      liveDeltaInfo = {
+        text: cm > 0 ? `+${cm} см · ВНЕ ИГРЫ` : `${cm} см · ЧИСТО`,
+        off: cm > 0
+      };
+    }
+
+  } else if(ty === "offside_sight"){
+    players.def.root.visible = true;
+    players.def.root.position.set(7.4, 0, 1.8);
+    poseRun(players.def, 0.2, 0.2); enforceGroundClamp(players.def);
+
+    players.att.root.visible = true;
+    players.att.root.position.set(10.8, 0, 0.05);
+    players.att.pelvis.position.y = 0.94;
+    enforceGroundClamp(players.att);
+
+    players.passer.root.visible = true;
+    players.passer.root.position.set(1.2, 0, 0.15);
+    if(t > tp - 0.05 && t < tp + 0.10){ players.passer.rLeg.hip.rotation.z = 1.05; }
+    enforceGroundClamp(players.passer);
+
+    if(t < tp) ballMesh.position.set(1.6, 0.12, 0.15);
+    else {
+      const k = (t - tp) / (1 - tp);
+      ballMesh.position.set(lerp(1.6, 14.8, k), 0.12 + Math.sin(k*Math.PI)*0.85 + 0.4*k, lerp(0.15, -0.8, k));
+      ballMesh.rotation.z -= 0.3;
+    }
+    currentFocus.set(10.8, 1.05, 0.05);
+
+    if(revealForensics){
+      saotDefWall.position.x = getMaxPlayableX(players.def); saotDefWall.visible = true;
+      saotAttWall.position.x = getMaxPlayableX(players.att); saotAttWall.visible = true;
+      sightConeMesh.visible = true;
+      sightConeMesh.position.set(9.2, 1.25, 0.08);
+      sightConeMesh.rotation.z = -Math.PI/2;
+      liveDeltaInfo = {text: "ОБЗОР ПЕРЕКРЫТ · ВНЕ ИГРЫ", off: true};
+    }
+
+  } else if(ty === "offside_passive"){
+    const defX = 6.2;
+    players.def.root.visible = true; players.def.root.position.set(defX, 0, 0.4); poseRun(players.def, t*10, 0.6); enforceGroundClamp(players.def);
+    // #9 offside near far post, standing still
+    players.att.root.visible = true; players.att.root.position.set(8.8, 0, -2.6); poseRun(players.att, 0.2, 0.1); enforceGroundClamp(players.att);
+    // #11 runs from deep onside and scores!
+    const x11 = t < tp ? lerp(3.4, 5.4, t/tp) : lerp(5.4, 10.6, (t-tp)/(1-tp));
+    players.att2.root.visible = true; players.att2.root.position.set(x11, 0, 2.0); poseRun(players.att2, t*15, 1.0); enforceGroundClamp(players.att2);
+    players.passer.root.visible = true; players.passer.root.position.set(-1.0, 0, 3.6); enforceGroundClamp(players.passer);
+
+    if(t < tp) ballMesh.position.set(-0.6, 0.12, 3.5);
+    else {
+      const k = (t - tp)/(1 - tp);
+      if(k < 0.65){
+        const kk = k/0.65;
+        ballMesh.position.set(lerp(-0.6, lerp(5.4, 10.6, 0.65), kk), 0.12 + Math.sin(kk*Math.PI)*0.8, lerp(3.5, 2.0, kk));
+      } else {
+        const kk = (k-0.65)/0.35;
+        ballMesh.position.set(lerp(lerp(5.4, 10.6, 0.65), 14.6, kk), 0.25 + kk*0.5, lerp(2.0, 0.4, kk));
+      }
+      ballMesh.rotation.z -= 0.28;
+    }
+    currentFocus.set(7.2, 1.0, 0.2);
+
+    if(revealForensics){
+      saotDefWall.position.x = getMaxPlayableX(players.def); saotDefWall.visible = true;
+      saotAttWall.position.x = getMaxPlayableX(players.att2); saotAttWall.visible = true;
+      saotAttWall.material.color.setHex(0x28a86b);
+      liveDeltaInfo = {text: "№11 ЧИСТО · №9 ПАССИВЕН", off: false};
+    }
+
+  } else if(ty === "tackle_clean"){
+    const baseX = par.inBox ? 6.4 : -3.4;
+    const hitT = tp;
+    const attX = lerp(baseX - 2.2, baseX + 1.4, t);
+    const defX = lerp(baseX + 2.3, baseX + 0.18, Math.min(t/hitT, 1));
+    const defZ = lerp(1.5, 0.34, Math.min(t/hitT, 1));
+
+    players.att.root.visible = true;
+    players.att.root.position.set(attX, 0, -0.18);
+    poseRun(players.att, t*15, 1.0);
+    if(t > hitT - 0.04){
+      // Attacker cleanly hops over sliding leg!
+      const hk = Math.min(1, (t - (hitT - 0.04)) / 0.30);
+      players.att.root.position.y = Math.sin(hk * Math.PI) * 0.44;
+      players.att.lLeg.knee.rotation.z = -1.1;
+      players.att.rLeg.knee.rotation.z = -0.9;
+    }
+    enforceGroundClamp(players.att);
+
+    players.def.root.visible = true;
+    players.def.root.position.set(defX, 0, defZ);
+    players.def.root.rotation.y = Math.PI - 0.28; // angled cleanly across ball
+    if(t > 0.28){
+      // Low, clean flat slide along the turf directly into the BALL!
+      players.def.pelvis.position.y = 0.30;
+      players.def.pelvis.rotation.z = 1.08;
+      players.def.rLeg.hip.rotation.z = 0.42; // leading leg straight & low along grass
+      players.def.rLeg.knee.rotation.z = -0.05;
+      players.def.lLeg.hip.rotation.z = -0.25;
+      players.def.lLeg.knee.rotation.z = -1.35; // trailing leg tucked safely
+      players.def.rArm.sh.rotation.z = -1.0;
+      skidMesh.visible = true;
+      skidMesh.position.set(defX + 0.85, 0.008, defZ + 0.22);
+      skidMesh.rotation.z = 0.26;
+      const tk = Math.min(1, (t - 0.28) / 0.45);
+      turfBits.forEach((b, i) => {
+        b.visible = true;
+        b.position.set(defX - 0.35 + (i%4)*0.14, 0.06 + Math.sin(tk*Math.PI)*(0.18 + (i%3)*0.08), defZ - 0.1 + (i%3-1)*0.14);
+      });
+    } else {
+      poseRun(players.def, t*14, 0.9);
+    }
+    enforceGroundClamp(players.def);
+
+    if(t < hitT){
+      ballMesh.position.set(attX + 0.46, 0.12, -0.02);
+    } else {
+      const k = (t - hitT) / (1 - hitT);
+      ballMesh.position.set(lerp(baseX + 0.20, baseX - 1.6, k), 0.12 + Math.sin(k*Math.PI)*0.32, lerp(0.0, -2.5, k));
+      ballMesh.rotation.x += 0.35;
+    }
+    currentFocus.set(baseX + 0.05, 0.36, 0.05);
+
+    if(revealForensics){
+      contactRing.visible = true;
+      contactRing.material.color.setHex(0x28a86b);
+      contactRing.position.set(baseX + 0.12, 0.14, 0.02);
+      contactRing.rotation.set(Math.PI/2, 0, 0);
+      liveDeltaInfo = {text: "ЧИСТО В МЯЧ · БЕЗ КОНТАКТА", off: false};
+    }
+
+  } else if(ty === "tackle_studs" || ty === "tackle_late"){
+    const isStuds = (ty === "tackle_studs");
+    const baseX = par.inBox ? 6.4 : -4.2;
+    const hitT = tp;
+    const attX = t < hitT ? lerp(baseX - 2.3, baseX, t/hitT) : lerp(baseX, baseX + 0.7, (t-hitT)/(1-hitT));
+    const defX = lerp(baseX + 2.3, baseX + 0.55, Math.min(t/hitT, 1));
+    const defZ = lerp(1.0, 0.12, Math.min(t/hitT, 1));
+
+    players.att.root.visible = true;
+    players.att.root.position.set(attX, 0, 0);
+    if(t <= hitT){
+      poseRun(players.att, t*15, 1.0);
+    } else {
+      const fk = Math.min(1, (t - hitT) / 0.30);
+      players.att.pelvis.position.y = lerp(0.92, 0.28, fk);
+      players.att.pelvis.rotation.z = -fk * 1.48;
+      players.att.pelvis.rotation.x = fk * 0.4;
+      players.att.lArm.sh.rotation.z = 1.8 * fk;
+      players.att.rArm.sh.rotation.z = 1.5 * fk;
+      players.att.lLeg.knee.rotation.z = -0.6;
+      players.att.rLeg.knee.rotation.z = -0.35;
+    }
+    enforceGroundClamp(players.att);
+
+    players.def.root.visible = true;
+    players.def.root.position.set(defX, 0, defZ);
+    players.def.root.rotation.y = Math.PI - 0.12;
+    if(t > 0.28){
+      players.def.pelvis.position.y = isStuds ? 0.42 : 0.32;
+      players.def.pelvis.rotation.z = 1.02;
+      // High open studs raised to shin height vs low late trip!
+      players.def.rLeg.hip.rotation.z = isStuds ? 0.88 : 0.46;
+      players.def.rLeg.knee.rotation.z = 0.0;
+      players.def.rLeg.ankle.rotation.z = isStuds ? 0.55 : 0.1;
+      players.def.lLeg.hip.rotation.z = -0.2;
+      players.def.lLeg.knee.rotation.z = -1.3;
+      skidMesh.visible = true; skidMesh.position.set(defX + 0.8, 0.008, defZ);
+    } else {
+      poseRun(players.def, t*14, 0.9);
+    }
+    enforceGroundClamp(players.def);
+
+    // Extra covering defender if not DOGSO
+    if(!par.dogso && !isStuds){
+      players.def2.root.visible = true;
+      players.def2.root.position.set(baseX + 3.2, 0, -2.4);
+      poseRun(players.def2, t*12, 0.7); enforceGroundClamp(players.def2);
+    }
+
+    // Attacker pokes ball ahead before defender arrives late!
+    if(t < hitT * 0.80) ballMesh.position.set(attX + 0.42, 0.12, 0);
+    else {
+      const k = (t - hitT*0.80) / (1 - hitT*0.80);
+      ballMesh.position.set(lerp(baseX + 0.1, baseX + 2.6, k), 0.12, lerp(0, -0.8, k));
+      ballMesh.rotation.z -= 0.25;
+    }
+    currentFocus.set(baseX + 0.25, isStuds ? 0.45 : 0.32, 0.05);
+
+    if(revealForensics){
+      contactRing.visible = true;
+      contactRing.material.color.setHex(isStuds ? 0xef4444 : 0xe6b94c);
+      contactRing.position.set(baseX + 0.18, isStuds ? 0.42 : 0.18, 0.06);
+      contactRing.rotation.set(0, 0, 0);
+      liveDeltaInfo = {text: isStuds ? "ШИПЫ В ГОЛЕНОСТОП · 🟥 КК" : "ПОЗДНИЙ КОНТАКТ В НОГУ", off: true};
+    }
+
+  } else if(ty === "tackle_dive"){
+    const baseX = 6.6;
+    const hitT = tp;
+    const attX = t < hitT ? lerp(baseX - 2.2, baseX, t/hitT) : lerp(baseX, baseX + 1.2, (t-hitT)/(1-hitT));
+    players.att.root.visible = true;
+    players.att.root.position.set(attX, 0, -0.35);
+    if(t <= hitT){
+      poseRun(players.att, t*15, 1.0);
+    } else {
+      // Dramatic dive: both legs tucked, arms thrown high, zero contact!
+      const fk = Math.min(1, (t - hitT) / 0.28);
+      players.att.pelvis.position.y = lerp(0.95, 0.30, fk);
+      players.att.pelvis.rotation.z = -fk * 1.45;
+      players.att.lLeg.knee.rotation.z = -1.35 * fk;
+      players.att.rLeg.knee.rotation.z = -1.35 * fk;
+      players.att.lArm.sh.rotation.z = 2.6 * fk;
+      players.att.rArm.sh.rotation.z = 2.6 * fk;
+    }
+    enforceGroundClamp(players.att);
+
+    // Defender clearly pulls leg back with 24 cm air gap!
+    players.def.root.visible = true;
+    players.def.root.position.set(baseX + 0.55, 0, 0.38);
+    players.def.root.rotation.y = Math.PI - 0.35;
+    if(t > 0.30 && t < hitT - 0.04){
+      players.def.rLeg.hip.rotation.z = 0.45;
+    } else if(t >= hitT - 0.04){
+      players.def.rLeg.hip.rotation.z = -0.15;
+      players.def.rLeg.knee.rotation.z = -0.9;
+    }
+    enforceGroundClamp(players.def);
+
+    ballMesh.position.set(lerp(baseX - 1.8, baseX + 2.4, t), 0.12, -0.35);
+    currentFocus.set(baseX + 0.25, 0.45, 0.0);
+
+    if(revealForensics){
+      contactRing.visible = true;
+      contactRing.material.color.setHex(0xe6b94c);
+      contactRing.position.set(baseX + 0.25, 0.22, 0.02);
+      contactRing.rotation.set(Math.PI/2, 0, 0);
+      liveDeltaInfo = {text: "ПРОСВЕТ 24 СМ · СИМУЛЯЦИЯ (🟨)", off: true};
+    }
+
+  } else if(ty.startsWith("hand_")){
+    const hitT = tp;
+    const isHigh = (ty === "hand_high");
+    const isSh = (ty === "hand_shoulder");
+    const isSup = (ty === "hand_support");
+    const isDelib = (ty === "hand_delib_line");
+    const isScorer = (ty === "hand_scorer");
+
+    if(isScorer){
+      players.att.root.visible = true;
+      players.att.root.position.set(10.5, 0, 0.3);
+      poseRun(players.att, t*10, 0.5);
+      players.att.rArm.sh.rotation.z = 0.08; players.att.rArm.elbow.rotation.z = 0.25;
+      enforceGroundClamp(players.att);
+      players.def.root.visible = true; players.def.root.position.set(9.4, 0, 1.2); enforceGroundClamp(players.def);
+
+      if(t < hitT) ballMesh.position.set(lerp(5.2, 10.55, t/hitT), lerp(0.8, 1.15, t/hitT), lerp(3.4, 0.52, t/hitT));
+      else {
+        const k = (t - hitT)/(1 - hitT);
+        ballMesh.position.set(lerp(10.55, 14.6, k), lerp(1.15, 0.75, k), lerp(0.52, 0.2, k));
+      }
+      currentFocus.set(10.5, 1.1, 0.4);
+      if(revealForensics){
+        contactRing.visible = true; contactRing.material.color.setHex(0xef4444);
+        contactRing.position.set(10.55, 1.15, 0.54);
+        liveDeltaInfo = {text: "ГОЛ ОТ РУКИ АВТОРА · ОТМЕНА", off: true};
+      }
+    } else {
+      const dX = isDelib ? 13.0 : 8.8;
+      players.def2.root.visible = true;
+      players.def2.root.position.set(dX, 0, 0.15);
+      players.def2.root.rotation.y = Math.PI;
+
+      if(isHigh){
+        players.def2.rArm.sh.rotation.x = 2.45; // high unnatural raised arm!
+        players.def2.rArm.elbow.rotation.x = 0.2;
+      } else if(isSh){
+        players.def2.rArm.sh.rotation.x = 0.18; // natural arm down
+      } else if(isSup){
+        // Sliding with supporting arm planted flat on turf!
+        players.def2.pelvis.position.y = 0.36;
+        players.def2.pelvis.rotation.z = 0.95;
+        players.def2.rArm.sh.rotation.z = -1.15;
+        players.def2.rArm.elbow.rotation.z = 0.05;
+        players.def2.lLeg.hip.rotation.z = 0.45;
+      } else if(isDelib){
+        // Mid-air deliberate goalkeeper dive on goal line!
+        const dk = Math.min(1, t / hitT);
+        players.def2.pelvis.position.y = lerp(0.94, 0.78, dk);
+        players.def2.pelvis.rotation.x = dk * 1.25;
+        players.def2.rArm.sh.rotation.x = 2.7 * dk;
+        players.def2.lArm.sh.rotation.x = -2.4 * dk;
+      }
+      enforceGroundClamp(players.def2);
+
+      players.att.root.visible = true;
+      players.att.root.position.set(4.5, 0, 0.2);
+      if(t < 0.2) players.att.rLeg.hip.rotation.z = 0.85;
+      enforceGroundClamp(players.att);
+
+      const hitY = isHigh ? 1.72 : isSh ? 1.44 : isSup ? 0.28 : 1.05;
+      const hitZ = isHigh ? -0.32 : isSh ? -0.18 : isSup ? -0.18 : 0.72;
+      if(t < hitT){
+        const k = t / hitT;
+        ballMesh.position.set(lerp(4.9, dX - 0.12, k), lerp(0.45, hitY, k), lerp(0.2, hitZ, k));
+      } else {
+        const k = (t - hitT) / (1 - hitT);
+        ballMesh.position.set(lerp(dX - 0.12, dX - 2.6, k), lerp(hitY, 0.2, k), lerp(hitZ, hitZ + 1.4, k));
+      }
+      ballMesh.rotation.z -= 0.3;
+      currentFocus.set(dX, isSup ? 0.45 : 1.28, hitZ * 0.5);
+
+      if(revealForensics){
+        contactRing.visible = true;
+        contactRing.material.color.setHex((isHigh || isDelib) ? 0xef4444 : 0x28a86b);
+        contactRing.position.set(dX - 0.12, hitY, hitZ);
+        if(isHigh || isSh){
+          armpitRing.visible = true;
+          armpitRing.position.set(dX, 1.32, -0.22);
+        }
+        liveDeltaInfo = {
+          text: isHigh ? "НЕЕСТЕСТВЕННАЯ РУКА · 11-М + 🟨"
+            : isSh ? "ВЫШЕ ПОДМЫШКИ (ПЛЕЧО) · ЧИСТО"
+            : isSup ? "ОПОРНАЯ РУКА НА ГАЗОНЕ · ЧИСТО"
+            : "УМЫШЛЕННАЯ РУКА · 11-М + 🟥",
+          off: (isHigh || isDelib)
+        };
+      }
+    }
+
+  } else if(ty === "hold_box" || ty === "hold_adv_goal"){
+    const isAdv = (ty === "hold_adv_goal");
+    const attX = isAdv ? lerp(-3.6, 5.2, t) : lerp(-4.2, 2.2, Math.min(t*1.15, 1));
+    const fell = (!isAdv && t > 0.78);
+    const pullActive = isAdv ? (t < 0.52) : !fell;
+
+    players.att.root.visible = true;
+    players.att.root.position.set(attX, 0, 0.2);
+    if(fell){
+      const fk = Math.min(1, (t - 0.78)/0.20);
+      players.att.pelvis.position.y = lerp(0.92, 0.30, fk);
+      players.att.pelvis.rotation.z = -1.42 * fk;
+    } else {
+      poseRun(players.att, t*15, 1.0);
+    }
+    enforceGroundClamp(players.att);
+
+    const defLag = isAdv && t > 0.52 ? lerp(0.85, 2.6, (t-0.52)/0.48) : 0.82;
+    players.def.root.visible = true;
+    players.def.root.position.set(attX - defLag, 0, 0.35);
+    poseRun(players.def, t*15 + 0.3, 0.95);
+    if(pullActive){
+      players.def.lArm.sh.rotation.z = 1.48;
+      players.def.lArm.elbow.rotation.z = 0.05;
+      // Visible stretched white jersey cloth between defender hand and attacker back!
+      jerseyPullMesh.visible = true;
+      jerseyPullMesh.position.set(attX - 0.36, 1.24, 0.26);
+      jerseyPullMesh.rotation.z = Math.PI/2;
+    }
+    enforceGroundClamp(players.def);
+
+    if(isAdv && t > 0.62){
+      const k = (t - 0.62)/0.38;
+      ballMesh.position.set(lerp(attX + 0.4, 14.6, k), 0.12 + Math.sin(k*Math.PI)*0.8, lerp(0.2, -0.6, k));
+    } else {
+      ballMesh.position.set(attX + 0.55, 0.12, 0.18);
+    }
+    currentFocus.set(Math.max(-2.5, attX - 0.2), 1.0, 0.2);
+
+    if(revealForensics){
+      saotDefWall.position.x = -2.5; // Penalty box line!
+      saotDefWall.material.color.setHex(0xe6b94c);
+      saotDefWall.visible = !isAdv;
+      liveDeltaInfo = {
+        text: isAdv ? "ГОЛ ПОСЛЕ ПРЕИМУЩЕСТВА · БЕЗ ЖК" : (par.dogso ? "ЗАХВАТ ЛЯВЗГ В ШТР. · 11-М + 🟥" : "ПРОДОЛЖИЛОСЬ В ШТР. · 11-М + 🟨"),
+        off: !isAdv
+      };
+    }
+
+  } else if(ty === "glt_line"){
+    // Goal-Line Technology 3D: Goal line is at x = 14.0 (white line width ~0.12m, back edge x = 14.06)
+    const isGoal = !!par.overLine;
+    const peakX = isGoal ? 14.205 : 14.01; // ball radius = 0.115 -> back edge at 14.09 (goal) vs 13.895 (on line!)
+    players.gk.root.position.set(13.85, 0, -0.95);
+    players.gk.pelvis.position.y = 0.55;
+    players.gk.pelvis.rotation.x = 1.1;
+    players.gk.rArm.sh.rotation.x = 2.2;
+    enforceGroundClamp(players.gk);
+
+    const bx = t < 0.55 ? lerp(11.6, peakX, t/0.55) : lerp(peakX, 12.6, (t-0.55)/0.45);
+    const by = t < 0.55 ? lerp(2.15, 0.12, Math.pow(t/0.55, 1.3)) : 0.12 + Math.sin(((t-0.55)/0.45)*Math.PI)*0.4;
+    ballMesh.position.set(bx, by, 0.0);
+    ballMesh.rotation.z -= 0.22;
+    currentFocus.set(14.02, 0.35, 0.0);
+
+    if(revealForensics){
+      saotDefWall.position.x = 14.06; // Back edge of white goal line!
+      saotDefWall.material.color.setHex(isGoal ? 0x28a86b : 0xef4444);
+      saotDefWall.visible = true;
+      liveDeltaInfo = {text: isGoal ? "МЯЧ ЗА ЛИНИЕЙ (+3 СМ) · ГОЛ!" : "НА ЛИНИИ (-2 СМ) · ГОЛА НЕТ!", off: !isGoal};
+    }
+
+  } else if(ty === "pen_gk_off" || ty === "pen_double"){
+    const isOff = (ty === "pen_gk_off");
+    const kickT = tp;
+    const penX = 3.0;
+    // GK
+    const gkX = isOff
+      ? lerp(14.0, 13.52, Math.min(t / kickT, 1)) // clearly off the line before kick!
+      : 13.98;
+    players.gk.root.position.set(gkX, 0, 0);
+    if(t > kickT + 0.04){
+      const dk = Math.min(1, (t - kickT - 0.04) / 0.25);
+      players.gk.pelvis.position.y = lerp(0.94, 0.55, dk);
+      players.gk.pelvis.rotation.x = -1.2 * dk;
+      players.gk.root.position.z = lerp(0, -1.6, dk);
+    }
+    enforceGroundClamp(players.gk);
+
+    // Kicker #9
+    const kX = lerp(penX - 2.6, penX - 0.32, Math.min(t / kickT, 1));
+    players.att.root.visible = true;
+    players.att.root.position.set(kX, 0, 0);
+    if(!isOff && t > kickT){
+      // Slip & accidental double touch!
+      const sk = Math.min(1, (t - kickT)/0.28);
+      players.att.pelvis.position.y = lerp(0.92, 0.32, sk);
+      players.att.pelvis.rotation.z = 1.25 * sk;
+    } else {
+      poseRun(players.att, t*13, t < kickT ? 0.9 : 0.2);
+    }
+    enforceGroundClamp(players.att);
+
+    if(t < kickT){
+      ballMesh.position.set(penX, 0.12, 0);
+    } else {
+      const k = (t - kickT)/(1 - kickT);
+      if(isOff){
+        if(k < 0.55) ballMesh.position.set(lerp(penX, 13.45, k/0.55), lerp(0.12, 0.72, k/0.55), lerp(0, -1.75, k/0.55));
+        else ballMesh.position.set(lerp(13.45, 11.4, (k-0.55)/0.45), lerp(0.72, 0.15, (k-0.55)/0.45), lerp(-1.75, -3.4, (k-0.55)/0.45));
+      } else {
+        ballMesh.position.set(lerp(penX, 14.6, k), 0.12 + Math.sin(k*Math.PI)*1.2 + 0.6*k, lerp(0, 1.6, k));
+      }
+      ballMesh.rotation.z -= 0.35;
+    }
+    currentFocus.set(isOff ? 13.7 : penX, 0.65, 0);
+
+    if(revealForensics){
+      if(isOff){
+        saotDefWall.position.x = 14.0; saotDefWall.material.color.setHex(0xef4444); saotDefWall.visible = true;
+        liveDeltaInfo = {text: "ОБЕ БУТСЫ ВПЕРЕДИ ЛИНИИ · ПЕРЕБИТЬ", off: true};
+      } else {
+        contactRing.visible = true; contactRing.material.color.setHex(0xe6b94c);
+        contactRing.position.set(penX + 0.12, 0.16, 0.05);
+        liveDeltaInfo = {text: "СЛУЧАЙНОЕ ДВОЙНОЕ КАСАНИЕ · ПЕРЕБИТЬ", off: true};
+      }
+    }
+  }
+
+  // Update delta badge visibility
+  const db = document.getElementById("vpDelta");
+  if(revealForensics && liveDeltaInfo){
+    db.textContent = liveDeltaInfo.text;
+    db.classList.toggle("off", !!liveDeltaInfo.off);
+    db.classList.remove("hidden");
+  } else {
+    db.classList.add("hidden");
+  }
+}
+
+/* =========================================================
+   CAMERA PRESETS
+   ========================================================= */
+function setCamPreset(preset){
+  document.querySelectorAll("#camBar .cam-btn").forEach(b => b.classList.toggle("on", b.dataset.cam === preset));
+  const ep = curEp();
+  if(!ep) return;
+  camCtrl.tTarget.copy(currentFocus);
+
+  if(preset === "tv"){
+    camCtrl.tTheta = 1.57; camCtrl.tPhi = 1.12; camCtrl.tRadius = ep.type==="glt_line" ? 4.8 : 9.8;
+  } else if(preset === "line"){
+    // Exactly parallel to offside / goal line (zero parallax!)
+    camCtrl.tTheta = 1.57; camCtrl.tPhi = 1.38; camCtrl.tRadius = ep.type==="glt_line" ? 3.2 : 6.4;
+  } else if(preset === "close"){
+    camCtrl.tTheta = 1.15; camCtrl.tPhi = 1.24; camCtrl.tRadius = 3.8;
+  } else if(preset === "gk"){
+    // Behind goalkeeper looking toward the ball / striker!
+    camCtrl.tTarget.set(10.5, 1.15, 0);
+    camCtrl.tTheta = 0.04; camCtrl.tPhi = 1.40; camCtrl.tRadius = 4.6;
+  }
+}
+
+/* =========================================================
+   APP MODES & GAMEPLAY FLOW (VAR ROOM | EXAM | 3D AR BLITZ)
+   ========================================================= */
+const ALL_EPS = window.EPISODES_3D || [];
+const RES_POOL = ["Продолжить игру","Свободный удар","Штрафной удар","11-метровый удар","Гол засчитать","Повторить 11-метровый"];
+const CARD_POOL = ["Без карточки","🟨 Жёлтая карточка","🟨🟥 Вторая жёлтая","🟥 Прямая красная"];
+
+let mode = "home"; // 'home' | 'var' | 'exam' | 'ar'
+let activeCat = "Все";
+let queue = [];
+let idx = 0;
+let prog = 0, playing = true, spd = 1, confirmed = false;
+let selRes = null, selCard = null;
+let examSec = 35, examTimer = null, runLog = [], runOk = 0;
+let arPassTs = 0, arTimes = [];
+
+function curEp(){ return queue[idx] || null; }
+
+function updateHomeStats(){
+  const sCnt = Object.values(state.solved).filter(Boolean).length;
+  document.getElementById("stSolved").textContent = `${sCnt}/${ALL_EPS.length}`;
+  document.getElementById("stExam").textContent = state.bestExam ? state.bestExam.toFixed(1) : "—";
+  document.getElementById("stAr").textContent = state.bestAr ? `${state.bestAr}%` : "—";
+}
+
+function showScreen(id){
+  ["scr-home","scr-stage","scr-summary"].forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
+  document.getElementById("backHomeBtn").classList.toggle("hidden", id === "scr-home");
+  if(id === "scr-stage") setTimeout(resize3D, 30);
+}
+
+function goHome(){
+  clearInterval(examTimer);
+  mode = "home";
+  applySaotVisuals(false);
+  updateHomeStats();
+  showScreen("scr-home");
+}
+
+function openVarRoom(){
+  mode = "var";
+  activeCat = "Все";
+  queue = ALL_EPS.slice();
+  idx = 0;
+  buildCatBar();
+  showScreen("scr-stage");
+  loadEpisode();
+}
+
+function buildCatBar(){
+  const bar = document.getElementById("catBar");
+  if(mode !== "var"){ bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  const cats = ["Все", ...Array.from(new Set(ALL_EPS.map(e => e.cat)))];
+  bar.innerHTML = cats.map(c => `<button class="pill${c===activeCat?' active':''}" onclick="pickCat('${esc(c)}')">${esc(c)}</button>`).join("");
+}
+function pickCat(c){
+  activeCat = c;
+  queue = c === "Все" ? ALL_EPS.slice() : ALL_EPS.filter(e => e.cat === c);
+  idx = 0;
+  buildCatBar();
+  loadEpisode();
+}
+
+function startExam(){
+  mode = "exam";
+  queue = shuffle(ALL_EPS).slice(0, 8);
+  idx = 0; runLog = []; runOk = 0;
+  buildCatBar();
+  showScreen("scr-stage");
+  loadEpisode();
+}
+
+function startAr3d(){
+  mode = "ar";
+  queue = shuffle(ALL_EPS.filter(e => e.arReady)).slice(0, 6);
+  idx = 0; runLog = []; runOk = 0; arTimes = [];
+  buildCatBar();
+  showScreen("scr-stage");
+  loadEpisode();
+}
+
+function restartCurrentMode(){
+  if(mode === "exam") startExam();
+  else if(mode === "ar") startAr3d();
+  else openVarRoom();
+}
+
+function loadEpisode(){
+  clearInterval(examTimer);
+  const ep = curEp(); if(!ep) return;
+  prog = 0; playing = true; confirmed = false;
+  selRes = null; selCard = null; arPassTs = 0;
+  applySaotVisuals(false);
+
+  document.getElementById("epBadge").textContent = mode==="exam"
+    ? `Экзамен ${idx+1} / ${queue.length}`
+    : mode==="ar" ? `3D Флаг ${idx+1} / ${queue.length}`
+    : `Эпизод №${ep.id} (${idx+1}/${queue.length})`;
+  document.getElementById("epMeta").textContent = `${ep.minute} · ${ep.cat}`;
+  document.getElementById("randBtn").classList.toggle("hidden", mode !== "var");
+  document.getElementById("epTitle").textContent = ep.neutralTitle;
+  document.getElementById("epContext").textContent = mode==="ar" ? "Оцените линию в момент паса — жмите «Флаг» или «Играем»!" : ep.context;
+
+  document.getElementById("playBtn").textContent = "⏸";
+  document.getElementById("playBtn").classList.add("on");
+  document.getElementById("feedbackBox").classList.add("hidden");
+  document.getElementById("nextWrap").classList.add("hidden");
+  document.getElementById("vpDelta").classList.add("hidden");
+
+  const isAr = (mode === "ar");
+  document.getElementById("decisionPanel").classList.toggle("hidden", isAr);
+  document.getElementById("arBlitzPanel").classList.toggle("hidden", !isAr);
+  document.getElementById("scrubWrap").classList.toggle("hidden", isAr);
+  document.getElementById("varHudBar").classList.toggle("hidden", isAr);
+
+  if(!isAr){
+    const rOpts = shuffle([ep.res, ...shuffle(RES_POOL.filter(x => x !== ep.res)).slice(0, 3)]);
+    document.getElementById("resOpts").innerHTML = rOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickOpt('res',this)">${esc(o)}</button>`).join("");
+    document.getElementById("cardOpts").innerHTML = CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickOpt('card',this)">${esc(o)}</button>`).join("");
+    document.getElementById("stepCard").classList.add("hidden");
+    document.getElementById("confirmWrap").classList.add("hidden");
+    document.getElementById("confirmBtn").disabled = true;
+  } else {
+    document.getElementById("arPhaseTxt").textContent = "Держите линию защитника — ждите момент паса...";
+  }
+
+  // Exam countdown timer (35s per episode)
+  const tEl = document.getElementById("vpTimer");
+  if(mode === "exam"){
+    examSec = 35; tEl.textContent = "35 с"; tEl.classList.remove("hidden","low");
+    examTimer = setInterval(() => {
+      if(confirmed) return;
+      examSec--;
+      tEl.textContent = examSec + " с";
+      if(examSec <= 10) tEl.classList.add("low");
+      if(examSec <= 0){
+        clearInterval(examTimer);
+        toast("Время проверки истекло!");
+        confirmDecision(true);
+      }
+    }, 1000);
+  } else {
+    tEl.classList.add("hidden");
+  }
+
+  // Compute initial focus & set optimal starting camera
+  updateScene3D(ep, ep.keyT, false);
+  if(isAr) setCamPreset("line");
+  else if(ep.type === "tackle_clean" || ep.type === "glt_line") setCamPreset("close");
+  else setCamPreset("tv");
+  updateScene3D(ep, 0, false);
+}
+
+function pickOpt(g, btn){
+  if(confirmed) return;
+  if(g === "res"){
+    selRes = btn.dataset.v;
+    document.getElementById("stepCard").classList.remove("hidden");
+  } else {
+    selCard = btn.dataset.v;
+  }
+  btn.parentElement.querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("sel", b === btn));
+  if(selRes && selCard){
+    document.getElementById("confirmWrap").classList.remove("hidden");
+    document.getElementById("confirmBtn").disabled = false;
+  }
+}
+
+function confirmDecision(timedOut){
+  if(confirmed) return;
+  const ep = curEp(); if(!ep) return;
+  confirmed = true; playing = false; clearInterval(examTimer);
+  prog = ep.keyT; // Snap to key forensic frame!
+  document.getElementById("timeScrub").value = Math.round(prog * 1000);
+  document.getElementById("playBtn").textContent = "▶";
+  document.getElementById("playBtn").classList.remove("on");
+
+  const ok = !timedOut && selRes === ep.res && selCard === ep.card;
+  playWhistle(ok ? "short" : "double");
+
+  [["resOpts", ep.res, selRes], ["cardOpts", ep.card, selCard]].forEach(([id, corr, ch]) => {
+    document.getElementById(id).querySelectorAll(".opt-btn").forEach(b => {
+      b.classList.remove("sel");
+      if(b.dataset.v === corr) b.classList.add("ok");
+      else if(b.dataset.v === ch && ch !== corr) b.classList.add("bad");
+    });
+  });
+
+  if(mode === "var"){ state.solved[ep.id] = ok; saveState(); }
+  if(mode === "exam"){
+    if(ok) runOk++;
+    runLog.push({title: ep.neutralTitle, ok, law: ep.law, explain: ep.explain, right: `${ep.res} · ${ep.card}`});
+  }
+
+  // Reveal 3D SAOT / Forensic overlays!
+  if(ep.type.startsWith("offside")) applySaotVisuals(true);
+  updateScene3D(ep, prog, true);
+  if(ep.type.startsWith("offside") || ep.type === "glt_line") setCamPreset("line");
+  else setCamPreset("close");
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "explain-box" + (ok ? "" : " err");
+  fb.innerHTML = `<div class="explain-title">${ok ? "Точный вердикт!" : (timedOut ? "Время истекло" : "Есть расхождение")} · ${esc(ep.law)}</div>` +
+    `<div>${esc(ep.explain)}</div>` +
+    `<div class="small muted" style="margin-top:6px">Эталон: <b>${esc(ep.res)}</b> · <b>${esc(ep.card)}</b></div>`;
+  fb.classList.remove("hidden");
+  document.getElementById("confirmWrap").classList.add("hidden");
+  document.getElementById("prevEpBtn").classList.toggle("hidden", mode !== "var");
+  document.getElementById("nextEpBtn").textContent = (mode !== "var" && idx >= queue.length - 1) ? "Итоги смены →" : "Следующий эпизод →";
+  document.getElementById("nextWrap").classList.remove("hidden");
+}
+
+function arBlitzAnswer(userFlag){
+  if(confirmed || mode !== "ar") return;
+  const ep = curEp(); if(!ep) return;
+  if(prog < ep.keyT - 0.08 && userFlag){
+    toast("Рано! Дождитесь момента паса (Wait & See)");
+    return;
+  }
+  confirmed = true; playing = false;
+  prog = ep.keyT;
+  const ms = arPassTs ? Math.max(120, Math.round(performance.now() - arPassTs)) : 310;
+  const ok = (userFlag === !!ep.isOffside);
+  playWhistle(ok ? "short" : "double");
+  if(ok){ runOk++; arTimes.push(ms); }
+  runLog.push({title: ep.neutralTitle, ok, law: ep.law, explain: ep.explain, right: ep.isOffside ? `🚩 Флаг (${ms} мс)` : `▶ Играем (${ms} мс)`});
+
+  // Switch to 3D SAOT stop-frame so user can spin 360° around the exact pass moment!
+  applySaotVisuals(true);
+  updateScene3D(ep, prog, true);
+  setCamPreset("line");
+
+  document.getElementById("arBlitzPanel").classList.add("hidden");
+  document.getElementById("scrubWrap").classList.remove("hidden");
+  document.getElementById("varHudBar").classList.remove("hidden");
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "explain-box" + (ok ? "" : " err");
+  fb.innerHTML = `<div class="explain-title">${ok ? "Точно!" : "Ошибка!"} · ${ep.isOffside ? "🚩 ФЛАГ" : "▶ ИГРАЕМ"} · ${ms} мс</div>` +
+    `<div>${esc(ep.explain)}</div>` +
+    `<div class="small muted" style="margin-top:5px">Покрутите 3D-камеру пальцем вокруг синей стены SAOT!</div>`;
+  fb.classList.remove("hidden");
+  document.getElementById("prevEpBtn").classList.add("hidden");
+  document.getElementById("nextEpBtn").textContent = idx >= queue.length - 1 ? "Итоги серии →" : "Следующий эпизод →";
+  document.getElementById("nextWrap").classList.remove("hidden");
+}
+
+function togglePlay(){
+  playing = !playing;
+  const b = document.getElementById("playBtn");
+  b.textContent = playing ? "⏸" : "▶";
+  b.classList.toggle("on", playing);
+}
+function replayEp(){
+  prog = 0; playing = true;
+  document.getElementById("playBtn").textContent = "⏸";
+  document.getElementById("playBtn").classList.add("on");
+}
+function stepFrame(d){
+  playing = false;
+  document.getElementById("playBtn").textContent = "▶";
+  document.getElementById("playBtn").classList.remove("on");
+  prog = Math.max(0, Math.min(1, prog + d * 0.015));
+  document.getElementById("timeScrub").value = Math.round(prog * 1000);
+}
+function snapKeyFrame(){
+  const ep = curEp(); if(!ep) return;
+  playing = false; prog = ep.keyT;
+  document.getElementById("playBtn").textContent = "▶";
+  document.getElementById("playBtn").classList.remove("on");
+  document.getElementById("timeScrub").value = Math.round(prog * 1000);
+}
+function setSpd(s){
+  spd = s;
+  ["015","05","1"].forEach(k => document.getElementById("spd"+k).classList.remove("on"));
+  document.getElementById("spd"+String(s).replace(".","")).classList.add("on");
+}
+function stepEpisode(d){
+  idx = (idx + d + queue.length) % queue.length;
+  loadEpisode();
+}
+function randomVarEp(){
+  idx = Math.floor(Math.random() * queue.length);
+  loadEpisode();
+}
+function nextEpisode(){
+  if(mode !== "var" && idx >= queue.length - 1){
+    showSummary();
+    return;
+  }
+  idx = (idx + 1) % queue.length;
+  loadEpisode();
+}
+
+function showSummary(){
+  clearInterval(examTimer);
+  playWhistle("long");
+  const total = queue.length;
+  const pct = Math.round((runOk / total) * 100);
+  if(mode === "exam"){
+    const grade = +(6.4 + (runOk / total) * 2.8).toFixed(1);
+    if(grade > (state.bestExam || 0)){ state.bestExam = grade; saveState(); }
+    document.getElementById("sumTag").textContent = "ЭКЗАМЕН ВАР ЗАВЕРШЁН";
+    document.getElementById("sumBig").textContent = grade.toFixed(1);
+    document.getElementById("sumTitle").textContent = grade >= 8.5 ? "Уровень ВАР ФИФА!" : grade >= 7.8 ? "Уверенная смена" : "Нужна практика";
+    document.getElementById("sumOk").textContent = `${runOk}/${total}`;
+    document.getElementById("sumExtra").textContent = `${pct}%`;
+    document.getElementById("sumExtraLbl").textContent = "точность";
+    document.getElementById("sumMode").textContent = "Экзамен";
+  } else {
+    const avgMs = arTimes.length ? Math.round(arTimes.reduce((a,b)=>a+b,0)/arTimes.length) : 0;
+    if(pct > (state.bestAr || 0)){ state.bestAr = pct; saveState(); }
+    document.getElementById("sumTag").textContent = "3D ФЛАГ AR · ИТОГИ";
+    document.getElementById("sumBig").textContent = `${pct}%`;
+    document.getElementById("sumTitle").textContent = pct >= 85 ? "Блестящий глаз ассистента!" : "Тренируйте стоп-кадры SAOT";
+    document.getElementById("sumOk").textContent = `${runOk}/${total}`;
+    document.getElementById("sumExtra").textContent = avgMs ? `${avgMs} мс` : "—";
+    document.getElementById("sumExtraLbl").textContent = "ср. реакция";
+    document.getElementById("sumMode").textContent = "3D Флаг";
+  }
+  document.getElementById("sumLog").innerHTML = runLog.map((it, i) =>
+    `<div class="log-item"><div class="row-nowrap"><b>${i+1}. ${esc(it.title)}</b><span class="badge ${it.ok?'green':'red'}">${it.ok?'Точно':'Ошибка'}</span></div>` +
+    `<div class="small" style="margin:3px 0;color:${it.ok?'var(--accent-hi)':'var(--red)'}">${esc(it.right)} · ${esc(it.law)}</div>` +
+    `<div class="small muted">${esc(it.explain)}</div></div>`
+  ).join("");
+  showScreen("scr-summary");
+}
+
+function reset3dStats(){
+  if(!confirm("Сбросить статистику 3D ВАР-комнаты?")) return;
+  const th = state.theme, snd = state.sound;
+  state = structuredClone(DEF_STATE);
+  state.theme = th; state.sound = snd;
+  saveState(); updateHomeStats();
+  toast("Статистика сброшена");
+}
+
+document.getElementById("timeScrub").addEventListener("input", e => {
+  prog = e.target.value / 1000;
+  playing = false;
+  document.getElementById("playBtn").textContent = "▶";
+  document.getElementById("playBtn").classList.remove("on");
+});
+
+/* Main 60 FPS Render Loop */
+let lastTs = 0;
+function loop(ts){
+  if(!lastTs) lastTs = ts;
+  const dt = Math.min(0.06, (ts - lastTs) / 1000);
+  lastTs = ts;
+
+  if(renderer && mode !== "home" && !document.getElementById("scr-stage").classList.contains("hidden")){
+    const ep = curEp();
+    if(ep){
+      if(playing){
+        const prev = prog;
+        const rate = mode === "ar" ? 0.22 : (0.24 * spd);
+        prog += dt * rate;
+        if(mode === "ar" && !confirmed){
+          if(prev < ep.keyT && prog >= ep.keyT){
+            arPassTs = performance.now();
+            document.getElementById("arPhaseTxt").textContent = "ПАС ПОШЁЛ! Жмите «Флаг» или «Играем»!";
+          }
+          if(prog >= 1){ prog = 1; arBlitzAnswer(false); }
+        } else {
+          if(prog >= 1) prog = 0;
+        }
+        document.getElementById("timeScrub").value = Math.round(prog * 1000);
+      }
+      updateScene3D(ep, prog, confirmed);
+    }
+
+    // Smooth camera orbit damping
+    const k = Math.min(1, dt * 10);
+    camCtrl.theta += (camCtrl.tTheta - camCtrl.theta) * k;
+    camCtrl.phi += (camCtrl.tPhi - camCtrl.phi) * k;
+    camCtrl.radius += (camCtrl.tRadius - camCtrl.radius) * k;
+    camCtrl.target.lerp(camCtrl.tTarget, k);
+
+    camera.position.set(
+      camCtrl.target.x + camCtrl.radius * Math.sin(camCtrl.phi) * Math.cos(camCtrl.theta),
+      Math.max(0.25, camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi)),
+      camCtrl.target.z + camCtrl.radius * Math.sin(camCtrl.phi) * Math.sin(camCtrl.theta)
+    );
+    camera.lookAt(camCtrl.target);
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* Capacitor Back Button & StatusBar + PWA SW */
+(function initPlatform(){
+  const cap = window.Capacitor;
+  if(cap && cap.Plugins){
+    try{
+      if(cap.Plugins.StatusBar){
+        cap.Plugins.StatusBar.setBackgroundColor({color:"#0a1511"});
+        cap.Plugins.StatusBar.setStyle({style:"DARK"});
+      }
+      if(cap.Plugins.App && cap.Plugins.App.addListener){
+        let lastB = 0;
+        cap.Plugins.App.addListener("backButton", () => {
+          if(mode !== "home"){ goHome(); return; }
+          const now = Date.now();
+          if(now - lastB < 1800) cap.Plugins.App.exitApp();
+          else { lastB = now; toast("Нажмите «Назад» ещё раз для выхода"); }
+        });
+      }
+    }catch(e){}
+  } else if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  }
+})();
+
+/* Boot */
+applyTheme();
+applySound();
+init3D();
+updateHomeStats();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
