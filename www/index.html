@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self'; connect-src 'self' blob: data:;">
 <meta name="theme-color" content="#0a1511">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -74,7 +74,7 @@ button{cursor:pointer}
 .menu-head h1{margin:0;font-size:20px;font-weight:850;letter-spacing:-.025em}
 .menu-head span{font-size:11.5px;color:var(--muted);font-weight:650}
 
-.hero-card{width:100%;text-align:left;display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,rgba(25,135,84,.20) 0%,var(--panel) 62%);border:1px solid rgba(40,168,107,.40);border-radius:18px;padding:15px;color:var(--text);margin-bottom:11px;transition:transform .12s,border-color .15s}
+.hero-card{width:100%;text-align:left;display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,rgba(25,135,84,.22) 0%,var(--panel) 64%);border:1px solid rgba(40,168,107,.42);border-radius:18px;padding:15px;color:var(--text);margin-bottom:11px;transition:transform .12s,border-color .15s}
 .hero-card:active{transform:scale(.988);border-color:var(--accent-hi)}
 .hero-ico{flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:var(--accent-bg);border:1px solid rgba(40,168,107,.4);display:grid;place-items:center;color:var(--accent-hi);font-size:22px}
 .hero-body{flex:1;min-width:0}
@@ -104,8 +104,13 @@ button{cursor:pointer}
 .cam-btn{border:1px solid #233d31;background:#11221b;color:#a8bfb3;border-radius:7px;padding:5px 8px;font-size:11.2px;font-weight:750;white-space:nowrap}
 .cam-btn.on{background:var(--accent);border-color:var(--accent-hi);color:#fff}
 
-.viewport3d{position:relative;width:100%;aspect-ratio:16/10;min-height:230px;max-height:52vh;background:#08120e;touch-action:none;user-select:none;overflow:hidden}
+.viewport3d{position:relative;width:100%;aspect-ratio:16/10;min-height:240px;max-height:54vh;background:#060e0b;touch-action:none;user-select:none;overflow:hidden}
 .viewport3d canvas{display:block;width:100%!important;height:100%!important}
+
+.load-overlay{position:absolute;inset:0;background:rgba(7,15,12,.90);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;z-index:10;text-align:center}
+.load-bar{width:min(240px,74%);height:6px;border-radius:99px;background:#173026;overflow:hidden}
+.load-bar i{display:block;height:100%;width:12%;background:var(--accent-hi);transition:width .22s}
+.load-txt{font-size:12.5px;font-weight:700;color:#d6e8df}
 
 .osd-feed{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:6px;background:rgba(7,16,12,.84);border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:3px 8px;font-size:10.5px;font-weight:800;letter-spacing:.03em;color:#e4f2eb;pointer-events:none}
 .osd-dot{width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444}
@@ -179,7 +184,7 @@ button{cursor:pointer}
       <div class="brand-mark"><img src="icon-192.png" alt="Я — Арбитр 3D"></div>
       <div>
         <div class="brand-title">Я — Арбитр 3D</div>
-        <div class="brand-sub">ВАР-КОМНАТА · IFAB 2026/27</div>
+        <div class="brand-sub">STADIUM &amp; MOCAP · IFAB 2026/27</div>
       </div>
     </div>
     <div class="top-actions">
@@ -193,7 +198,7 @@ button{cursor:pointer}
   <section id="scr-home">
     <div class="menu-head">
       <h1>3D ВАР-Комната</h1>
-      <span>4 камеры · Low-Poly · v1.2</span>
+      <span id="engineStatus">Стадион · Mixamo v2.0</span>
     </div>
 
     <div class="stats-grid">
@@ -203,13 +208,13 @@ button{cursor:pointer}
     </div>
 
     <button class="hero-card" onclick="openVarRoom()">
-      <div class="hero-ico">🎥</div>
+      <div class="hero-ico">🏟️</div>
       <div class="hero-body">
         <div class="row-nowrap" style="margin-bottom:3px">
-          <span class="hero-name">ВАР-Комната · 4 камеры</span>
+          <span class="hero-name">ВАР-Комната · Ночной стадион</span>
           <span class="badge green">24 эп.</span>
         </div>
-        <div class="hero-sub">Настоящий пульт ВАР: Главная ТВ, Линия 16 м, За воротами и Нижняя обратная. Оптический зум до 5× и покадровая прокрутка!</div>
+        <div class="hero-sub">Реалистичные 3D-футболисты с анимациями Mixamo, 4 камеры трансляции, зум до 5× и точный SAOT по костям!</div>
       </div>
     </button>
 
@@ -239,7 +244,7 @@ button{cursor:pointer}
 
     <div class="card" style="padding:12px 13px">
       <div class="row-nowrap small">
-        <span class="muted"><b>Пульт ВАР:</b> перещёлкивайте камеры, щипок / кнопки — зум, 1 палец при зуме — сдвиг кадра</span>
+        <span class="muted"><b>Пульт ВАР:</b> 4 камеры · щипок / кнопки зум · 1 палец при зуме — сдвиг</span>
         <button class="chip-btn" onclick="reset3dStats()">Сброс</button>
       </div>
     </div>
@@ -261,7 +266,7 @@ button{cursor:pointer}
       <div class="title" id="epTitle">Передача в разрез</div>
       <div class="small muted" id="epContext" style="margin-bottom:10px"></div>
 
-      <!-- Authentic Fixed-Camera VAR Monitor -->
+      <!-- Broadcast VAR Monitor -->
       <div class="monitor-wrap">
         <div class="mon-top">
           <div class="cam-bar" id="camBar">
@@ -274,6 +279,10 @@ button{cursor:pointer}
         </div>
 
         <div class="viewport3d" id="viewport3d">
+          <div class="load-overlay" id="loadOverlay">
+            <div class="load-txt" id="loadTxt">Загрузка 3D-стадиона и моделей Mixamo...</div>
+            <div class="load-bar"><i id="loadBarFill"></i></div>
+          </div>
           <div class="osd-feed"><i class="osd-dot"></i><span id="osdCamName">CAM 1 · ГЛАВНАЯ ТВ</span></div>
           <div class="vp-timer hidden" id="vpTimer">35 с</div>
           <div class="vp-delta hidden" id="vpDelta">+9 см · ВНЕ ИГРЫ</div>
@@ -289,7 +298,7 @@ button{cursor:pointer}
             <button data-z="3.5" onclick="setZoomLevel(3.5)">3.5×</button>
             <button data-z="5" onclick="setZoomLevel(5)">5×</button>
           </div>
-          <span class="zoom-tip" id="zoomTip">Щипок или 2×/3.5× для приближения</span>
+          <span class="zoom-tip" id="zoomTip">Щипок или кнопки для приближения</span>
         </div>
 
         <div class="mon-scrub" id="scrubWrap">
@@ -377,7 +386,7 @@ button{cursor:pointer}
 </div>
 <div id="toast" class="toast hidden"></div>
 
-<script src="three.min.js"></script>
+<script src="three-bundle.js"></script>
 <script src="episodes-3d.js"></script>
 <script>
 "use strict";
@@ -438,7 +447,7 @@ let toastT = null;
 function toast(msg){
   const el = document.getElementById("toast");
   el.textContent = msg; el.classList.remove("hidden");
-  clearTimeout(toastT); toastT = setTimeout(() => el.classList.add("hidden"), 2100);
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.add("hidden"), 2200);
 }
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -452,12 +461,13 @@ function lerp(a,b,t){ return a + (b-a)*Math.max(0,Math.min(1,t)); }
 function smoothstep(a,b,x){ const k = Math.max(0, Math.min(1, (x-a)/(b-a))); return k*k*(3-2*k); }
 
 /* =========================================================
-   3D ENGINE — MULTI-BONE ARTICULATED LOW-POLY + FIXED VAR CAMS
+   3D BROADCAST ENGINE — NIGHT STADIUM + MIXAMO CH38 MOCAP
    ========================================================= */
 let renderer, scene, camera, vpEl;
-let pitchGroup, saotFloor, goalGroup;
-let players = {};
-let ballMesh, jerseyPullMesh;
+let stadiumGroup, pitchGroup, saotFloor, goalGroup;
+let players = {}; // att, att2, passer, def, def2, gk
+let mixamoReady = false;
+let ballMesh, ballShadow, jerseyPullMesh;
 let saotDefWall, saotAttWall, contactRing, armpitRing, sightConeMesh, skidMesh, turfBits = [];
 let saotViewOn = false;
 
@@ -480,439 +490,475 @@ const varCam = {
   targetPanX: 0, targetPanY: 0
 };
 
-function makeJerseyTex(mainHex, stripeHex, numStr, txtHex){
-  const cv = document.createElement("canvas");
-  cv.width = 256; cv.height = 256;
-  const c = cv.getContext("2d");
-  c.fillStyle = mainHex; c.fillRect(0,0,256,256);
-  if(stripeHex){
-    c.fillStyle = stripeHex;
-    for(let x=0;x<256;x+=42) c.fillRect(x,0,18,256);
-  }
-  c.fillStyle = txtHex || "#111";
-  c.fillRect(0, 232, 256, 24);
-  c.font = "900 76px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
-  c.fillText(numStr, 64, 132);
-  c.fillText(numStr, 192, 132);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.anisotropy = 4;
-  return tex;
-}
-
+/* ---------- High-Detail Broadcast Procedural Textures ---------- */
 function makePitchTex(){
   const cv = document.createElement("canvas");
-  cv.width = 1024; cv.height = 512;
+  cv.width = 2048; cv.height = 1024;
   const c = cv.getContext("2d");
-  for(let i=0;i<16;i++){
-    c.fillStyle = i%2===0 ? "#1a5c37" : "#216d42";
-    c.fillRect(i*64, 0, 64, 512);
+
+  // Alternating stadium mowed stripes
+  const stripes = 18;
+  const sw = cv.width / stripes;
+  for(let i=0;i<stripes;i++){
+    c.fillStyle = i%2===0 ? "#185a35" : "#1f6c40";
+    c.fillRect(i*sw, 0, sw + 1, cv.height);
   }
-  c.strokeStyle = "rgba(255,255,255,0.90)"; c.lineWidth = 4;
-  const mapX = x => ((x + 16) / 32) * 1024;
-  const mapZ = z => ((z + 14) / 28) * 512;
+
+  // Subtle organic grass grain & turf wear near goal mouth
+  for(let i=0;i<6500;i++){
+    const gx = (i * 7919) % cv.width;
+    const gy = (i * 4253) % cv.height;
+    c.fillStyle = i%2===0 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.032)";
+    c.fillRect(gx, gy, 3, 2);
+  }
+
+  const mapX = x => ((x + 16) / 32) * cv.width;
+  const mapZ = z => ((z + 14) / 28) * cv.height;
+
+  // Slight natural grass wear around goal area & penalty spot
+  const wg = c.createRadialGradient(mapX(13.3), mapZ(0), 10, mapX(13.3), mapZ(0), 130);
+  wg.addColorStop(0, "rgba(115,98,62,0.18)"); wg.addColorStop(1, "rgba(115,98,62,0)");
+  c.fillStyle = wg; c.fillRect(mapX(10), mapZ(-5), 400, 400);
+
+  // Crisp regulation chalk pitch lines
+  c.strokeStyle = "rgba(246,252,248,0.92)";
+  c.lineWidth = 7;
   c.beginPath();
   c.moveTo(mapX(14), mapZ(-13.5)); c.lineTo(mapX(14), mapZ(13.5));
   c.moveTo(mapX(-15.5), mapZ(-13.5)); c.lineTo(mapX(14), mapZ(-13.5));
   c.moveTo(mapX(-15.5), mapZ(13.5)); c.lineTo(mapX(14), mapZ(13.5));
+  // Penalty box (16.5m)
   c.moveTo(mapX(-2.5), mapZ(-10.5)); c.lineTo(mapX(14), mapZ(-10.5));
   c.moveTo(mapX(-2.5), mapZ(10.5)); c.lineTo(mapX(14), mapZ(10.5));
   c.moveTo(mapX(-2.5), mapZ(-10.5)); c.lineTo(mapX(-2.5), mapZ(10.5));
+  // Goal area (5.5m)
   c.moveTo(mapX(8.5), mapZ(-5.5)); c.lineTo(mapX(14), mapZ(-5.5));
   c.moveTo(mapX(8.5), mapZ(5.5)); c.lineTo(mapX(14), mapZ(5.5));
   c.moveTo(mapX(8.5), mapZ(-5.5)); c.lineTo(mapX(8.5), mapZ(5.5));
+  // Halfway line & center circle
   c.moveTo(mapX(-11), mapZ(-13.5)); c.lineTo(mapX(-11), mapZ(13.5));
   c.stroke();
-  c.fillStyle = "#fff";
-  c.beginPath(); c.arc(mapX(3.0), mapZ(0), 5, 0, Math.PI*2); c.fill();
+
   c.beginPath();
-  c.arc(mapX(3.0), mapZ(0), (9.15/32)*1024, Math.PI*0.72, Math.PI*1.28);
+  c.arc(mapX(-11), mapZ(0), (6.2/32)*cv.width, -Math.PI*0.5, Math.PI*0.5);
   c.stroke();
+  // Penalty spot & D-arc
+  c.fillStyle = "#f8fcf9";
+  c.beginPath(); c.arc(mapX(3.0), mapZ(0), 9, 0, Math.PI*2); c.fill();
+  c.beginPath();
+  c.arc(mapX(3.0), mapZ(0), (9.15/32)*cv.width, Math.PI*0.72, Math.PI*1.28);
+  c.stroke();
+  // Corner arcs
+  c.beginPath(); c.arc(mapX(14), mapZ(-13.5), 26, Math.PI*0.5, Math.PI); c.stroke();
+  c.beginPath(); c.arc(mapX(14), mapZ(13.5), 26, Math.PI, Math.PI*1.5); c.stroke();
+
   const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
   tex.anisotropy = 8;
   return tex;
+}
+
+function makeCrowdTex(){
+  const cv = document.createElement("canvas");
+  cv.width = 512; cv.height = 256;
+  const c = cv.getContext("2d");
+  c.fillStyle = "#0e1a15";
+  c.fillRect(0, 0, 512, 256);
+  const pal = ["#1e382c","#274838","#324256","#7a2b2b","#c99b3b","#d9e4de","#24303d","#182620"];
+  // Tiered rows of stadium seats & subtle spectators
+  for(let r=0; r<20; r++){
+    const y = r * 12.8;
+    c.fillStyle = r%2===0 ? "#12211b" : "#162922";
+    c.fillRect(0, y, 512, 10);
+    for(let x=2; x<510; x+=6){
+      const h = (r*37 + x*13) % 100;
+      if(h < 68){
+        c.fillStyle = pal[(r*7 + x*3) % pal.length];
+        c.fillRect(x, y + 2, 4, 6);
+        if(h < 35){
+          c.fillStyle = "rgba(235,200,175,0.45)";
+          c.fillRect(x+1, y+1, 2, 2);
+        }
+      }
+    }
+  }
+  // Concrete aisle stairs
+  c.fillStyle = "rgba(180,195,188,0.16)";
+  for(let sx=64; sx<512; sx+=128) c.fillRect(sx, 0, 10, 256);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(3, 1);
+  return tex;
+}
+
+function makeLedBoardTex(){
+  const cv = document.createElement("canvas");
+  cv.width = 1024; cv.height = 64;
+  const c = cv.getContext("2d");
+  const gr = c.createLinearGradient(0,0,1024,0);
+  gr.addColorStop(0,"#0d3322"); gr.addColorStop(0.5,"#197a4b"); gr.addColorStop(1,"#0d3322");
+  c.fillStyle = gr; c.fillRect(0,0,1024,64);
+  c.fillStyle = "#28a86b"; c.fillRect(0,0,1024,4); c.fillRect(0,60,1024,4);
+  c.fillStyle = "#eef7f2"; c.font = "900 24px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText("IFAB 2026/27   •   Я — АРБИТР 3D   •   VAR BROADCAST SYSTEM   •   SAOT", 512, 33);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(2, 1);
+  return tex;
+}
+
+function makeGoalNetTex(){
+  const cv = document.createElement("canvas");
+  cv.width = 128; cv.height = 128;
+  const c = cv.getContext("2d");
+  c.clearRect(0,0,128,128);
+  c.strokeStyle = "rgba(240,248,244,0.68)"; c.lineWidth = 3;
+  for(let i=0;i<=128;i+=16){
+    c.beginPath(); c.moveTo(i,0); c.lineTo(i,128); c.stroke();
+    c.beginPath(); c.moveTo(0,i); c.lineTo(128,i); c.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(9, 4);
+  return tex;
+}
+
+function makeHaloTex(){
+  const cv = document.createElement("canvas");
+  cv.width = 128; cv.height = 128;
+  const c = cv.getContext("2d");
+  const g = c.createRadialGradient(64,64,4,64,64,62);
+  g.addColorStop(0,"rgba(255,253,240,0.95)");
+  g.addColorStop(0.28,"rgba(220,245,235,0.42)");
+  g.addColorStop(1,"rgba(150,220,200,0)");
+  c.fillStyle = g; c.fillRect(0,0,128,128);
+  return new THREE.CanvasTexture(cv);
 }
 
 function makeBallTex(){
   const cv = document.createElement("canvas");
   cv.width = 256; cv.height = 128;
   const c = cv.getContext("2d");
-  c.fillStyle = "#f4f7f5"; c.fillRect(0,0,256,128);
-  c.fillStyle = "#18221e";
+  c.fillStyle = "#f5f8f6"; c.fillRect(0,0,256,128);
+  c.fillStyle = "#16201c";
   for(let y=18;y<128;y+=44){
     for(let x=20;x<256;x+=48){
       c.beginPath(); c.arc(x + ((y%88)?22:0), y, 12, 0, Math.PI*2); c.fill();
     }
   }
-  return new THREE.CanvasTexture(cv);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+/* ---------- Build Full Night Broadcast Stadium ---------- */
+function buildStadium(){
+  stadiumGroup = new THREE.Group();
+
+  // Outer stadium turf apron
+  const apron = new THREE.Mesh(
+    new THREE.PlaneGeometry(68, 56),
+    new THREE.MeshStandardMaterial({color: 0x0d261a, roughness: 0.96})
+  );
+  apron.rotation.x = -Math.PI/2; apron.position.y = -0.015; apron.receiveShadow = true;
+  stadiumGroup.add(apron);
+
+  // Glowing LED Perimeter Advertising Boards
+  const ledMat = new THREE.MeshBasicMaterial({map: makeLedBoardTex()});
+  const boardGeoLong = new THREE.BoxGeometry(34, 0.82, 0.14);
+  const bFar = new THREE.Mesh(boardGeoLong, ledMat); bFar.position.set(-1, 0.41, -15.4); stadiumGroup.add(bFar);
+  const bNear = new THREE.Mesh(boardGeoLong, ledMat); bNear.position.set(-1, 0.41, 15.4); stadiumGroup.add(bNear);
+  const bGoal = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.82, 30.8), ledMat); bGoal.position.set(17.6, 0.41, 0); stadiumGroup.add(bGoal);
+
+  // 4-Sided Tiered Grandstands + Roof Canopies
+  const crowdMat = new THREE.MeshStandardMaterial({map: makeCrowdTex(), roughness: 0.92});
+  const concreteMat = new THREE.MeshStandardMaterial({color: 0x16221e, roughness: 0.88});
+  const roofMat = new THREE.MeshStandardMaterial({color: 0x121d1a, roughness: 0.72, metalness: 0.25});
+
+  function addStand(w, x, z, rotY){
+    const g = new THREE.Group();
+    g.position.set(x, 0, z); g.rotation.y = rotY;
+    // Lower wall fascia
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.3, 0.4), concreteMat);
+    wall.position.set(0, 0.65, 0); g.add(wall);
+    // Sloped grandstand tier with seats & spectators
+    const tier = new THREE.Mesh(new THREE.PlaneGeometry(w, 10.5), crowdMat);
+    tier.position.set(0, 4.4, -4.4);
+    tier.rotation.x = -0.58;
+    g.add(tier);
+    // Back concrete wall
+    const back = new THREE.Mesh(new THREE.BoxGeometry(w, 8.8, 0.5), concreteMat);
+    back.position.set(0, 4.4, -8.8); g.add(back);
+    // Roof canopy overhanging seats
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.28, 9.8), roofMat);
+    roof.position.set(0, 9.2, -4.2); roof.rotation.x = 0.08; g.add(roof);
+    stadiumGroup.add(g);
+  }
+  addStand(42, -1, -17.5, 0);          // Opposite stand (visible behind CAM 1 TV!)
+  addStand(42, -1, 17.5, Math.PI);     // Main stand (visible behind CAM 4 Reverse!)
+  addStand(36, 19.6, 0, -Math.PI/2);   // Behind-goal stand (visible behind goal!)
+  addStand(36, -21.5, 0, Math.PI/2);   // Far stand (visible from CAM 3 Behind-Goal!)
+
+  // 4 Corner Floodlight Towers with volumetric light halos!
+  const poleMat = new THREE.MeshStandardMaterial({color: 0x2a3833, metalness: 0.55, roughness: 0.4});
+  const lampMat = new THREE.MeshBasicMaterial({color: 0xfffdf2});
+  const haloMat = new THREE.SpriteMaterial({map: makeHaloTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.72});
+  [[21, -19], [21, 19], [-21, -19], [-21, 19]].forEach(([tx, tz]) => {
+    const tower = new THREE.Group();
+    tower.position.set(tx, 0, tz);
+    const pylon = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 18.5, 8), poleMat);
+    pylon.position.y = 9.25; tower.add(pylon);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.5, 0.45), lampMat);
+    head.position.y = 18.6;
+    head.lookAt(2, 0, 0);
+    tower.add(head);
+    const halo = new THREE.Sprite(haloMat);
+    halo.position.y = 18.6; halo.scale.set(11, 11, 1);
+    tower.add(halo);
+    stadiumGroup.add(tower);
+  });
+
+  // Corner Flags at goal line (x = 14, z = ±13.5)
+  const flagPoleMat = new THREE.MeshStandardMaterial({color: 0xf4f8f6});
+  const flagMat = new THREE.MeshStandardMaterial({color: 0xe6b94c, side: THREE.DoubleSide});
+  [-13.5, 13.5].forEach(cz => {
+    const fg = new THREE.Group(); fg.position.set(14.0, 0, cz);
+    const fp = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.55, 6), flagPoleMat);
+    fp.position.y = 0.775; fg.add(fp);
+    const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.30), flagMat);
+    cloth.position.set(0.22, 1.38, 0); fg.add(cloth);
+    stadiumGroup.add(fg);
+  });
+
+  scene.add(stadiumGroup);
 }
 
 /* =========================================================
-   MULTI-BONE ARTICULATED LOW-POLY SKELETON
-   Hierarchy:
-     root -> pelvis -> spine -> neckGrp -> head
-                    -> spine -> lArm/rArm (sh -> elbow -> wrist)
-                    -> lLeg/rLeg (hip -> knee -> ankle -> boot)
-   Every joint has a sculpted faceted cap so deep bends (100°+)
-   stay seamless, fluid, and athletic!
+   MIXAMO CH38 LOADER, SKELETON CLONING, KIT COLORING & RETARGETING
    ========================================================= */
-function makeFacetedLathe(points, segs, scaleX, scaleZ){
-  const g = new THREE.LatheGeometry(points, segs || 6);
-  g.scale(scaleX || 1, 1, scaleZ || 1);
-  const nonIdx = g.index ? g.toNonIndexed() : g;
-  nonIdx.computeVertexNormals();
-  return nonIdx;
+const TEAM_KITS = {
+  att:    {shirt: 0xf2f8f5, shorts: 0x1b334d, socks: 0xf0f6f3, shoes: 0x22b573, isGk: false},
+  att2:   {shirt: 0xf2f8f5, shorts: 0x1b334d, socks: 0xf0f6f3, shoes: 0x22b573, isGk: false},
+  passer: {shirt: 0xf2f8f5, shorts: 0x1b334d, socks: 0xf0f6f3, shoes: 0x1d2522, isGk: false},
+  def:    {shirt: 0xd43232, shorts: 0x211819, socks: 0xc22a2a, shoes: 0x181c1a, isGk: false},
+  def2:   {shirt: 0xd43232, shorts: 0x211819, socks: 0xc22a2a, shoes: 0x181c1a, isGk: false},
+  gk:     {shirt: 0xebb836, shorts: 0x1b1e1b, socks: 0xebb836, shoes: 0x181c1a, isGk: true}
+};
+
+function shortBoneName(raw){
+  return String(raw || "").split(":").pop().toLowerCase();
 }
 
-function createPlayer3D(cfg){
-  const root = new THREE.Group();
-  const pelvis = new THREE.Group();
-  pelvis.position.y = 0.94;
-  root.add(pelvis);
+/* Retarget any Mixamo animation clip to match player.fbx skeleton & lock horizontal Hips root-motion In-Place */
+function retargetMixamoClip(rawClip, boneLookup, clipKey){
+  const tracks = [];
+  for(const tr of rawClip.tracks){
+    const dot = tr.name.lastIndexOf(".");
+    if(dot < 0) continue;
+    const boneRaw = tr.name.slice(0, dot);
+    const prop = tr.name.slice(dot + 1);
+    const short = shortBoneName(boneRaw);
+    const targetBone = boneLookup[short];
+    if(!targetBone) continue;
+    if(prop === "scale") continue;
+    if(prop === "position" && short !== "hips") continue;
 
-  const skinMat = new THREE.MeshStandardMaterial({color: 0xdca886, roughness: 0.60, flatShading: true});
-  const armLowMat = new THREE.MeshStandardMaterial({color: 0xdca886, roughness: 0.56, flatShading: true});
-  const jerseyMat = new THREE.MeshStandardMaterial({
-    map: makeJerseyTex(cfg.jersey, cfg.stripe, cfg.num, cfg.numCol),
-    roughness: 0.65, flatShading: true
-  });
-  const shortsMat = new THREE.MeshStandardMaterial({color: cfg.shorts, roughness: 0.72, flatShading: true});
-  const sockMat = new THREE.MeshStandardMaterial({color: cfg.sock, roughness: 0.68, flatShading: true});
-  const bootMat = new THREE.MeshStandardMaterial({color: cfg.boot || 0x161c19, roughness: 0.36, flatShading: true});
-  const studMat = new THREE.MeshStandardMaterial({color: 0xeef4f6, metalness: 0.55, roughness: 0.3, flatShading: true});
+    const cloned = tr.clone();
+    cloned.name = `${targetBone}.${prop}`;
 
-  // 1. Pelvis / Shorts hip block
-  const pelvisPts = [
-    new THREE.Vector2(0.01, -0.14),
-    new THREE.Vector2(0.142, -0.10),
-    new THREE.Vector2(0.172, -0.01),
-    new THREE.Vector2(0.155, 0.06)
-  ];
-  const hipMesh = new THREE.Mesh(makeFacetedLathe(pelvisPts, 6, 0.78, 1.06), shortsMat);
-  hipMesh.castShadow = true;
-  pelvis.add(hipMesh);
-
-  // 2. Articulated Spine / Waist Joint (independent counter-rotation & lean!)
-  const spine = new THREE.Group();
-  spine.position.y = 0.05;
-  pelvis.add(spine);
-
-  const torsoPts = [
-    new THREE.Vector2(0.01, -0.04),
-    new THREE.Vector2(0.155, 0.0),   // lower waist overlap
-    new THREE.Vector2(0.142, 0.11),  // slim waist
-    new THREE.Vector2(0.178, 0.26),  // ribcage
-    new THREE.Vector2(0.228, 0.41),  // broad V-chest
-    new THREE.Vector2(0.192, 0.49),  // trapezius
-    new THREE.Vector2(0.075, 0.52)   // collar
-  ];
-  const torso = new THREE.Mesh(makeFacetedLathe(torsoPts, 6, 0.72, 1.04), jerseyMat);
-  torso.castShadow = true;
-  spine.add(torso);
-
-  // 3. Articulated Neck + Head Joint (stays level & tracks play!)
-  const neckGrp = new THREE.Group();
-  neckGrp.position.set(0.01, 0.52, 0);
-  spine.add(neckGrp);
-
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.066, 0.10, 6), skinMat);
-  neck.position.y = 0.04;
-  neckGrp.add(neck);
-
-  const headPts = [
-    new THREE.Vector2(0.01, 0.0),
-    new THREE.Vector2(0.068, 0.03),
-    new THREE.Vector2(0.105, 0.10),
-    new THREE.Vector2(0.108, 0.18),
-    new THREE.Vector2(0.088, 0.24),
-    new THREE.Vector2(0.01, 0.26)
-  ];
-  const head = new THREE.Mesh(makeFacetedLathe(headPts, 6, 1.02, 0.88), skinMat);
-  head.position.set(0.008, 0.07, 0);
-  head.castShadow = true;
-  neckGrp.add(head);
-
-  // 4. Articulated 3-Joint Arms (sh -> elbow -> wrist) with seamless joint caps!
-  function makeArm(side){
-    const sh = new THREE.Group();
-    sh.position.set(0, 0.43, side * 0.22);
-
-    const delt = new THREE.Mesh(new THREE.IcosahedronGeometry(0.068, 0), jerseyMat);
-    delt.scale.set(0.95, 1.12, 0.92);
-    sh.add(delt);
-
-    const sleevePts = [
-      new THREE.Vector2(0.048, -0.16),
-      new THREE.Vector2(0.060, -0.03),
-      new THREE.Vector2(0.052, 0.01)
-    ];
-    sh.add(new THREE.Mesh(makeFacetedLathe(sleevePts, 6, 1.0, 0.92), jerseyMat));
-
-    const upArmPts = [
-      new THREE.Vector2(0.038, -0.28),
-      new THREE.Vector2(0.050, -0.19),
-      new THREE.Vector2(0.047, -0.15)
-    ];
-    const upArm = new THREE.Mesh(makeFacetedLathe(upArmPts, 6, 1.0, 0.92), armLowMat);
-    upArm.castShadow = true;
-    sh.add(upArm);
-
-    const elbow = new THREE.Group();
-    elbow.position.y = -0.28;
-    sh.add(elbow);
-
-    // Elbow joint cap prevents any gap during deep bend!
-    const elCap = new THREE.Mesh(new THREE.IcosahedronGeometry(0.040, 0), armLowMat);
-    elbow.add(elCap);
-
-    const forePts = [
-      new THREE.Vector2(0.028, -0.25),
-      new THREE.Vector2(0.044, -0.07),
-      new THREE.Vector2(0.038, 0.0)
-    ];
-    const lowArm = new THREE.Mesh(makeFacetedLathe(forePts, 6, 1.0, 0.90), armLowMat);
-    lowArm.castShadow = true;
-    elbow.add(lowArm);
-
-    const wrist = new THREE.Group();
-    wrist.position.y = -0.25;
-    elbow.add(wrist);
-
-    const handMat = cfg.isGk ? new THREE.MeshStandardMaterial({color:0xffffff, flatShading:true}) : armLowMat;
-    const hand = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.022, 0.10, 5), handMat);
-    hand.scale.set(1.25, 1.0, 0.55);
-    hand.position.set(0.005, -0.05, 0);
-    wrist.add(hand);
-
-    spine.add(sh);
-    return {sh, elbow, wrist, hand};
+    // Lock horizontal X & Z root motion on Hips so animations stay 100% synced with scene coordinates!
+    // Keep vertical Y motion intact so slides, falls, and dives naturally drop onto the grass!
+    if(prop === "position" && short === "hips"){
+      const vals = cloned.values;
+      if(vals.length >= 3){
+        const x0 = vals[0], z0 = vals[2];
+        for(let i = 0; i < vals.length; i += 3){
+          vals[i] = x0;
+          vals[i + 2] = z0;
+        }
+      }
+    }
+    tracks.push(cloned);
   }
+  const dur = Math.max(0.15, rawClip.duration || 1.0);
+  return new THREE.AnimationClip(clipKey, dur, tracks);
+}
 
-  // 5. Articulated 3-Joint Legs (hip -> knee -> ankle) with sculpted joint caps & cleats!
-  function makeLeg(side){
-    const hip = new THREE.Group();
-    hip.position.set(0, -0.06, side * 0.10);
+/* Apply realistic team kit colors on Mixamo Ch38's separate clothing SkinnedMeshes */
+function styleMixamoModel(cloneRoot, kit){
+  const origMats = [];
+  const saotMats = [];
 
-    // Hip socket cap
-    const hipCap = new THREE.Mesh(new THREE.IcosahedronGeometry(0.082, 0), shortsMat);
-    hip.add(hipCap);
+  cloneRoot.traverse(obj => {
+    if(!obj.isMesh) return;
+    obj.frustumCulled = false;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
 
-    const thighPts = [
-      new THREE.Vector2(0.056, -0.41),
-      new THREE.Vector2(0.075, -0.22),
-      new THREE.Vector2(0.088, -0.05),
-      new THREE.Vector2(0.078, 0.02)
-    ];
-    const thigh = new THREE.Mesh(makeFacetedLathe(thighPts, 6, 1.05, 0.92), shortsMat);
-    thigh.castShadow = true;
-    hip.add(thigh);
+    const n = (obj.name || "").toLowerCase();
+    const isHair = n.includes("hair") || n.includes("eyelash");
+    const isShirt = n.includes("shirt");
+    const isShorts = n.includes("short");
+    const isSocks = n.includes("sock");
+    const isShoes = n.includes("shoe");
 
-    const knee = new THREE.Group();
-    knee.position.y = -0.41;
-    hip.add(knee);
+    const srcMats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    const newMats = srcMats.map(m => {
+      const mat = m.clone();
+      if(mat.map) mat.map.encoding = THREE.sRGBEncoding;
+      if(mat.shininess != null) mat.shininess = isShoes ? 32 : 12;
+      if(mat.specular) mat.specular.setHex(isShoes ? 0x333333 : 0x161616);
 
-    // Seamless knee patella cap
-    const kBall = new THREE.Mesh(new THREE.IcosahedronGeometry(0.056, 0), skinMat);
-    knee.add(kBall);
-
-    const calfPts = [
-      new THREE.Vector2(0.035, -0.41),
-      new THREE.Vector2(0.044, -0.27),
-      new THREE.Vector2(0.064, -0.14),
-      new THREE.Vector2(0.054, -0.02)
-    ];
-    const shin = new THREE.Mesh(makeFacetedLathe(calfPts, 6, 1.08, 0.92), sockMat);
-    shin.castShadow = true;
-    knee.add(shin);
-
-    const ankle = new THREE.Group();
-    ankle.position.y = -0.41;
-    knee.add(ankle);
-
-    const ankCap = new THREE.Mesh(new THREE.IcosahedronGeometry(0.038, 0), sockMat);
-    ankle.add(ankCap);
-
-    const boot = new THREE.Group();
-    const heel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.076, 0.092), bootMat);
-    heel.position.set(0.0, -0.032, 0); heel.castShadow = true;
-    boot.add(heel);
-    const toe = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.056, 0.12, 4), bootMat);
-    toe.rotation.z = -Math.PI/2; toe.rotation.x = Math.PI/4;
-    toe.scale.set(0.75, 1.0, 1.05);
-    toe.position.set(0.11, -0.040, 0); toe.castShadow = true;
-    boot.add(toe);
-    ankle.add(boot);
-
-    [[-0.04,-0.026],[-0.04,0.026],[0.11,-0.024],[0.11,0.024]].forEach(([sx,sz])=>{
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.005, 0.028, 4), studMat);
-      st.position.set(sx, -0.078, sz);
-      ankle.add(st);
+      if(isHair){
+        mat.alphaTest = 0.42;
+        mat.transparent = false;
+        mat.side = THREE.DoubleSide;
+      } else if(isShirt){
+        mat.color.setHex(kit.shirt);
+      } else if(isShorts){
+        mat.color.setHex(kit.shorts);
+      } else if(isSocks){
+        mat.color.setHex(kit.socks);
+      } else if(isShoes){
+        mat.color.setHex(kit.shoes);
+      }
+      return mat;
     });
 
-    pelvis.add(hip);
-    return {hip, knee, ankle, boot, kBall};
+    obj.material = Array.isArray(obj.material) ? newMats : newMats[0];
+    origMats.push({mesh: obj, mat: obj.material});
+
+    // Clean matte SAOT studio material variant (like FIFA SAOT blue screen!)
+    const saotColor = isShirt ? kit.shirt
+      : isShorts ? kit.shorts
+      : isSocks ? kit.socks
+      : isShoes ? 0x242c34
+      : isHair ? 0x7c8aa0
+      : 0x9eb0c8;
+    const sMat = new THREE.MeshStandardMaterial({color: saotColor, roughness: 0.78, metalness: 0.05, skinning: true});
+    if(isHair) sMat.visible = false; // sleek headless/bald SAOT mannequin style!
+    saotMats.push({mesh: obj, mat: sMat});
+  });
+
+  return {origMats, saotMats};
+}
+
+function buildMixamoPlayerRig(baseFbx, clipsMap, kit){
+  const root = new THREE.Group();
+  const modelWrap = new THREE.Group();
+  root.add(modelWrap);
+
+  const clone = SkeletonUtils.clone(baseFbx);
+  // Normalize height (~178.5cm -> 1.82m) and rotate +Z facing -> +X attacking direction!
+  clone.scale.setScalar(0.0102);
+  clone.rotation.y = Math.PI / 2;
+  modelWrap.add(clone);
+
+  const matSets = styleMixamoModel(clone, kit);
+
+  // Index key bones for exact SAOT measurement, ground clamping & bone-aiming!
+  const bones = {};
+  clone.traverse(o => {
+    if(o.isBone){
+      bones[shortBoneName(o.name)] = o;
+    }
+  });
+
+  const mixer = new THREE.AnimationMixer(clone);
+  const actions = {};
+  for(const [k, clip] of Object.entries(clipsMap)){
+    const act = mixer.clipAction(clip);
+    const isLoop = (k === "run" || k === "idle");
+    act.setLoop(isLoop ? THREE.LoopRepeat : THREE.LoopOnce, isLoop ? Infinity : 1);
+    act.clampWhenFinished = !isLoop;
+    actions[k] = act;
   }
 
-  const lArm = makeArm(-1), rArm = makeArm(1);
-  const lLeg = makeLeg(-1), rLeg = makeLeg(1);
+  // Soft ground contact shadow disc directly beneath hips
+  const shDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(0.42, 18),
+    new THREE.MeshBasicMaterial({color: 0x05140c, transparent: true, opacity: 0.36, depthWrite: false})
+  );
+  shDisc.rotation.x = -Math.PI/2; shDisc.position.y = 0.012;
+  root.add(shDisc);
 
-  const saotProbes = [head, lArm.sh, rArm.sh, lLeg.knee, rLeg.knee, lLeg.boot, rLeg.boot];
-  const groundProbes = [lLeg.boot, rLeg.boot, lLeg.kBall, rLeg.kBall, lArm.hand, rArm.hand, pelvis];
+  // Playable body probes ONLY (NEVER hands or forearms!) for real 3D SAOT millimeter calculation
+  const saotProbes = ["head","spine2","leftshoulder","rightshoulder","leftleg","rightleg","lefttoebase","righttoebase","lefttoe_end","righttoe_end"]
+    .map(k => bones[k]).filter(Boolean);
+  const groundProbes = ["leftfoot","rightfoot","lefttoebase","righttoebase","leftleg","rightleg","hips"]
+    .map(k => bones[k]).filter(Boolean);
 
-  return {root, pelvis, spine, neckGrp, torso, head, lArm, rArm, lLeg, rLeg, armLowMat, skinMat, bootMat, saotProbes, groundProbes, isGk: !!cfg.isGk};
+  return {
+    isMixamo: true, root, modelWrap, clone, bones, mixer, actions,
+    activeClip: null, origMats: matSets.origMats, saotMats: matSets.saotMats,
+    saotProbes, groundProbes, shDisc, isGk: kit.isGk
+  };
 }
 
-function resetPose(p){
-  p.root.position.set(0, 0, 0);
-  p.root.rotation.set(0, 0, 0);
-  p.pelvis.position.set(0, 0.94, 0);
-  p.pelvis.rotation.set(0, 0, 0);
-  p.spine.rotation.set(0, 0, 0);
-  p.neckGrp.rotation.set(0, 0, 0);
-  [p.lArm, p.rArm].forEach(a => { a.sh.rotation.set(0,0,0); a.elbow.rotation.set(0,0,0); a.wrist.rotation.set(0,0,0); });
-  [p.lLeg, p.rLeg].forEach(l => { l.hip.rotation.set(0,0,0); l.knee.rotation.set(0,0,0); l.ankle.rotation.set(0,0,0); });
-}
-
-/* Fluid Biomechanical Sprint Cycle (deep knee drive, spine counter-twist, ankle push-off, head stabilization!) */
-function poseRun(p, phase, speedAmp){
-  const a = speedAmp == null ? 1 : speedAmp;
-  const s = Math.sin(phase), c = Math.cos(phase);
-  const bounce = Math.abs(Math.sin(phase)) * 0.07 * a;
-
-  // Pelvis drop, bounce, twist & lateral hip rock
-  p.pelvis.position.y = 0.90 + bounce;
-  p.pelvis.rotation.z = -0.10 * a;
-  p.pelvis.rotation.y = s * 0.16 * a;
-  p.pelvis.rotation.x = c * 0.06 * a;
-
-  // Spine leans forward & counter-twists smoothly opposite to hips!
-  p.spine.rotation.z = -0.16 * a;
-  p.spine.rotation.y = -s * 0.28 * a;
-  p.spine.rotation.x = -c * 0.05 * a;
-
-  // Head stays level looking downfield!
-  p.neckGrp.rotation.z = 0.22 * a;
-  p.neckGrp.rotation.y = s * 0.12 * a;
-
-  // Helper for realistic 1-leg sprint kinematics (high knee drive + 100° heel kick + flexing ankle!)
-  function setStrideLeg(leg, ph){
-    const sl = Math.sin(ph), cl = Math.cos(ph);
-    // Hip: forward thigh lift (+0.92) vs backward push-off (-0.68)
-    leg.hip.rotation.z = (sl > 0 ? sl * 0.92 : sl * 0.68) * a;
-    // Knee: deep flexion (-1.62 rad) during recovery swing, soft bend (-0.22) on foot strike!
-    const swingBend = Math.max(0, -cl) * 1.48;
-    const strikeBend = Math.max(0, cl) * 0.22;
-    leg.knee.rotation.z = -(0.14 + swingBend + strikeBend) * a;
-    // Ankle: dorsiflexed in swing, plantarflexed pushing off turf!
-    leg.ankle.rotation.z = (sl < 0 ? -0.35 * (-sl) : 0.18 * sl) * a;
+function setMixamoClipTime(p, clipKey, normOrSec, isLoop){
+  const act = p.actions[clipKey] || p.actions.idle || p.actions.run;
+  if(!act) return;
+  if(p.activeClip !== clipKey){
+    Object.values(p.actions).forEach(a => { a.enabled = false; a.stop(); });
+    act.reset();
+    act.enabled = true;
+    act.setEffectiveWeight(1);
+    act.play();
+    p.activeClip = clipKey;
   }
-  setStrideLeg(p.lLeg, phase);
-  setStrideLeg(p.rLeg, phase + Math.PI);
-
-  // Arms: dynamic pumping swing + changing elbow angle (70° back -> 115° forward) + slight outward flare!
-  const laS = -s, raS = s;
-  p.lArm.sh.rotation.z = laS * 0.85 * a;
-  p.lArm.sh.rotation.x = 0.16 * a;
-  p.lArm.elbow.rotation.z = (1.15 + laS * 0.42) * a;
-  p.lArm.wrist.rotation.z = 0.15 * laS * a;
-
-  p.rArm.sh.rotation.z = raS * 0.85 * a;
-  p.rArm.sh.rotation.x = -0.16 * a;
-  p.rArm.elbow.rotation.z = (1.15 + raS * 0.42) * a;
-  p.rArm.wrist.rotation.z = 0.15 * raS * a;
+  const dur = Math.max(0.15, act.getClip().duration || 1.0);
+  const tSec = isLoop
+    ? ((normOrSec % dur) + dur) % dur
+    : Math.max(0.001, Math.min(dur - 0.015, normOrSec * dur));
+  p.mixer.setTime(tSec);
 }
 
-/* Athletic Ready / Waiting Stance (bent knees, breathing, never wooden!) */
-function poseAthleticIdle(p, t, phase){
-  const ph = (t * 4.2) + (phase || 0);
-  const br = Math.sin(ph) * 0.015;
-  p.pelvis.position.y = 0.88 + br;
-  p.pelvis.rotation.z = -0.06;
-  p.spine.rotation.z = -0.14 + br * 0.8;
-  p.neckGrp.rotation.z = 0.18;
+/* Mathematically Exact Quaternion World-Space Arm Aiming (Zero PreRotation Guesswork, Zero Head Clipping!) */
+const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _vCur = new THREE.Vector3(), _vDes = new THREE.Vector3();
+const _qWorld = new THREE.Quaternion(), _qPar = new THREE.Quaternion(), _qParInv = new THREE.Quaternion();
 
-  p.lLeg.hip.rotation.z = 0.24;
-  p.lLeg.knee.rotation.z = -0.34;
-  p.lLeg.ankle.rotation.z = 0.14;
-  p.lLeg.hip.rotation.x = 0.08;
+function aimMixamoArm(p, side, desiredWorldDir){
+  const arm = p.bones[side === "right" ? "rightarm" : "leftarm"];
+  const fore = p.bones[side === "right" ? "rightforearm" : "leftforearm"];
+  if(!arm || !fore || !arm.parent) return;
 
-  p.rLeg.hip.rotation.z = -0.12;
-  p.rLeg.knee.rotation.z = -0.26;
-  p.rLeg.ankle.rotation.z = 0.12;
-  p.rLeg.hip.rotation.x = -0.08;
+  p.root.updateMatrixWorld(true);
+  arm.getWorldPosition(_vA);
+  fore.getWorldPosition(_vB);
+  _vCur.subVectors(_vB, _vA);
+  if(_vCur.lengthSq() < 1e-6) return;
+  _vCur.normalize();
+  _vDes.copy(desiredWorldDir).normalize();
 
-  p.lArm.sh.rotation.z = 0.18; p.lArm.sh.rotation.x = 0.22; p.lArm.elbow.rotation.z = 0.85;
-  p.rArm.sh.rotation.z = -0.10; p.rArm.sh.rotation.x = -0.22; p.rArm.elbow.rotation.z = 0.85;
-}
-
-/* Fluid Passing / Shooting Kick Animation (k in 0..1, strike at k=0.5) */
-function poseKick(p, k){
-  const swing = Math.sin((k - 0.5) * Math.PI); // -1 (windup) -> 0 (strike) -> +1 (follow-through)
-  p.pelvis.position.y = 0.88;
-  p.pelvis.rotation.z = -0.08 + swing * 0.12;
-  p.spine.rotation.y = -swing * 0.35;
-  p.spine.rotation.z = -0.15;
-  p.neckGrp.rotation.z = 0.18;
-  // Planted left leg (bent knee absorbing force)
-  p.lLeg.hip.rotation.z = 0.18;
-  p.lLeg.knee.rotation.z = -0.36;
-  p.lLeg.ankle.rotation.z = 0.18;
-  // Kicking right leg
-  p.rLeg.hip.rotation.z = lerp(-0.75, 1.15, k);
-  p.rLeg.knee.rotation.z = k < 0.45 ? lerp(-1.4, -0.12, k/0.45) : lerp(-0.12, -0.38, (k-0.45)/0.55);
-  p.rLeg.ankle.rotation.z = -0.30;
-  // Counter-balancing arms
-  p.lArm.sh.rotation.x = 0.55; p.lArm.sh.rotation.z = 0.45; p.lArm.elbow.rotation.z = 0.75;
-  p.rArm.sh.rotation.x = -0.38; p.rArm.sh.rotation.z = -0.45 * swing; p.rArm.elbow.rotation.z = 0.90;
-}
-
-/* Mathematically Verified Low-Center Slide Tackle Pose (Zero kickstand lift, zero clipping!) */
-function poseSlide(p, enterK, variant){
-  // variant: 'clean' | 'late' | 'studs'
-  const k = Math.max(0, Math.min(1, enterK));
-  const isStuds = (variant === "studs");
-  const isLate = (variant === "late");
-
-  p.pelvis.position.y = lerp(0.86, isStuds ? 0.26 : 0.22, k);
-  p.pelvis.rotation.z = lerp(-0.10, isStuds ? 1.18 : 1.20, k);
-  p.pelvis.rotation.x = lerp(0, isStuds ? 0.10 : 0.14, k);
-
-  // Spine curls slightly upward so defender keeps head & eyes on ball!
-  p.spine.rotation.z = lerp(-0.14, -0.28, k);
-  p.spine.rotation.y = lerp(0, 0.22, k);
-  p.neckGrp.rotation.z = lerp(0.18, -0.35, k);
-
-  // Leading tackling leg (rLeg):
-  //   clean -> 0.18 rad (low & flat along turf straight into ball, boot y=0.14m!)
-  //   late  -> 0.24 rad (sweeping into attacker's ankle, y=0.18m!)
-  //   studs -> 0.46 rad (dangerously raised open studs into shin, y=0.42m!)
-  p.rLeg.hip.rotation.z = lerp(0.45, isStuds ? 0.46 : isLate ? 0.24 : 0.18, k);
-  p.rLeg.knee.rotation.z = lerp(-0.55, isStuds ? 0.0 : -0.06, k);
-  p.rLeg.ankle.rotation.z = lerp(0.1, isStuds ? 0.48 : -0.22, k); // studs up vs toe pointed cleanly!
-
-  // Trailing leg (lLeg): folded flat SIDEWAYS on the turf (NEVER sticking down like a stilt!)
-  p.lLeg.hip.rotation.x = lerp(0, 0.85, k);
-  p.lLeg.hip.rotation.y = lerp(0, 0.40, k);
-  p.lLeg.hip.rotation.z = lerp(-0.35, 0.65, k);
-  p.lLeg.knee.rotation.z = lerp(-0.85, -1.65, k);
-  p.lLeg.ankle.rotation.z = -0.25 * k;
-
-  // Arms: trailing arm braces near turf, opposite arm raised for balance
-  p.rArm.sh.rotation.z = lerp(0.3, -1.15, k); p.rArm.sh.rotation.x = -0.35 * k; p.rArm.elbow.rotation.z = 0.25 * k;
-  p.lArm.sh.rotation.z = lerp(-0.3, 0.55, k); p.lArm.sh.rotation.x = 0.65 * k; p.lArm.elbow.rotation.z = 0.85 * k;
+  _qWorld.setFromUnitVectors(_vCur, _vDes);
+  arm.parent.getWorldQuaternion(_qPar);
+  _qParInv.copy(_qPar).invert();
+  // Apply world delta rotation cleanly inside parent space!
+  arm.quaternion.premultiply(_qPar).premultiply(_qWorld).premultiply(_qParInv);
+  // Straighten forearm slightly for clear broadcast silhouette
+  fore.quaternion.slerp(new THREE.Quaternion(), 0.72);
+  p.root.updateMatrixWorld(true);
 }
 
 const _tmpV = new THREE.Vector3();
 function enforceGroundClamp(p){
+  if(!p || !p.root) return;
   p.root.updateMatrixWorld(true);
   let minY = 99;
   for(const obj of p.groundProbes){
     obj.getWorldPosition(_tmpV);
-    const pad = (obj === p.pelvis) ? 0.16 : 0.055;
+    const pad = (p.bones && obj === p.bones.hips) ? 0.14 : 0.065;
     if(_tmpV.y - pad < minY) minY = _tmpV.y - pad;
   }
-  if(minY < 0.02){
-    p.root.position.y += (0.02 - minY);
+  if(minY < 0.015){
+    p.root.position.y += (0.015 - minY);
     p.root.updateMatrixWorld(true);
+  }
+  // Keep ground shadow anchored under hips X/Z
+  if(p.shDisc && p.bones && p.bones.hips){
+    p.bones.hips.getWorldPosition(_tmpV);
+    p.shDisc.position.set(0, 0.012 - p.root.position.y, 0);
   }
 }
 
@@ -921,73 +967,205 @@ function getMaxPlayableX(p){
   let maxX = -999;
   for(const obj of p.saotProbes){
     obj.getWorldPosition(_tmpV);
-    const pad = (obj === p.lLeg.boot || obj === p.rLeg.boot) ? 0.13 : 0.09;
+    const name = shortBoneName(obj.name || "");
+    const pad = name.includes("toe") ? 0.06 : name.includes("head") ? 0.09 : 0.07;
     if(_tmpV.x + pad > maxX) maxX = _tmpV.x + pad;
   }
   return maxX;
 }
 
+function getBoneWorldPos(p, boneKey, fallback){
+  if(p && p.bones && p.bones[boneKey]){
+    p.root.updateMatrixWorld(true);
+    const v = new THREE.Vector3();
+    p.bones[boneKey].getWorldPosition(v);
+    return v;
+  }
+  return fallback.clone();
+}
+
+/* ---------- Async Loader for all 7 Mixamo FBX Assets ---------- */
+function setLoadUI(done, total, msg){
+  const ov = document.getElementById("loadOverlay");
+  if(!ov) return;
+  if(done >= total){
+    ov.classList.add("hidden");
+    return;
+  }
+  ov.classList.remove("hidden");
+  document.getElementById("loadTxt").textContent = msg || `Загрузка моделей Mixamo (${done}/${total})...`;
+  document.getElementById("loadBarFill").style.width = Math.max(10, Math.round((done/total)*100)) + "%";
+}
+
+function loadFbxAsync(loader, url){
+  return new Promise((resolve, reject) => {
+    loader.load(url, obj => resolve(obj), undefined, err => reject(err));
+  });
+}
+
+async function loadAllMixamoAssets(){
+  if(typeof FBXLoader === "undefined" || typeof SkeletonUtils === "undefined"){
+    setLoadUI(7, 7);
+    document.getElementById("engineStatus").textContent = "Резервный 3D режим";
+    toast("three-bundle.js ещё не собран — используется резервный режим");
+    return;
+  }
+  const loader = new FBXLoader();
+  const animKeys = ["run", "idle", "kick", "slide", "fall", "dive"];
+  const total = 1 + animKeys.length;
+  let loaded = 0;
+
+  try{
+    setLoadUI(0, total, "Загрузка футболиста Ch38 (Mixamo)...");
+    const baseFbx = await loadFbxAsync(loader, "models/player.fbx");
+    loaded++;
+    setLoadUI(loaded, total, `Загружен игрок (${loaded}/${total})...`);
+
+    // Build bone lookup map from base player.fbx
+    const boneLookup = {};
+    baseFbx.traverse(o => {
+      if(o.isBone) boneLookup[shortBoneName(o.name)] = o.name;
+    });
+
+    const clipsMap = {};
+    // Keep any embedded clip as backup for run
+    if(baseFbx.animations && baseFbx.animations.length){
+      clipsMap._embedded = retargetMixamoClip(baseFbx.animations[0], boneLookup, "_embedded");
+    }
+
+    // Load all 6 Mixamo animation clips in parallel for fast startup!
+    await Promise.all(animKeys.map(async key => {
+      try{
+        const animFbx = await loadFbxAsync(loader, `models/${key}.fbx`);
+        if(animFbx.animations && animFbx.animations.length){
+          clipsMap[key] = retargetMixamoClip(animFbx.animations[0], boneLookup, key);
+        }
+      }catch(e){
+        console.warn(`Optional clip models/${key}.fbx failed:`, e);
+      }finally{
+        loaded++;
+        setLoadUI(loaded, total, `Загрузка анимаций Mixamo (${loaded}/${total})...`);
+      }
+    }));
+
+    if(!clipsMap.run && clipsMap._embedded) clipsMap.run = clipsMap._embedded;
+    if(!clipsMap.idle) clipsMap.idle = clipsMap.run;
+
+    // Instantiate all 6 scene footballers from Mixamo Ch38!
+    for(const [role, kit] of Object.entries(TEAM_KITS)){
+      if(players[role] && players[role].root) scene.remove(players[role].root);
+      const rig = buildMixamoPlayerRig(baseFbx, clipsMap, kit);
+      rig.root.visible = false;
+      players[role] = rig;
+      scene.add(rig.root);
+    }
+
+    mixamoReady = true;
+    setLoadUI(total, total);
+    document.getElementById("engineStatus").textContent = "Стадион · Mixamo Ch38 ✓";
+    const ep = curEp();
+    if(ep && mode !== "home"){
+      updateScene3D(ep, prog, confirmed);
+      setCam(varCam.active, false);
+    }
+  }catch(err){
+    console.error("Mixamo load error:", err);
+    setLoadUI(total, total);
+    document.getElementById("engineStatus").textContent = "Ошибка загрузки models/";
+    toast("Не удалось загрузить models/player.fbx — проверьте папку www/models/");
+  }
+}
+
+/* ---------- Initialize Three.js Broadcast Renderer ---------- */
 function init3D(){
   vpEl = document.getElementById("viewport3d");
   if(typeof THREE === "undefined"){
-    vpEl.innerHTML = '<div style="padding:24px;text-align:center;color:#ff8a8a;font-size:13px">Не найден локальный файл <b>three.min.js</b>.<br>Соберите проект через GitHub Actions — он скопируется автоматически.</div>';
+    vpEl.innerHTML = '<div style="padding:24px;text-align:center;color:#ff8a8a;font-size:13px">Не найден файл <b>three-bundle.js</b>.<br>Загрузите обновлённый <b>package.json</b> и <b>android-apk.yml</b> — GitHub Actions соберёт его автоматически.</div>';
     return;
   }
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x091611);
-  scene.fog = new THREE.Fog(0x091611, 24, 52);
+  scene.background = new THREE.Color(0x06100d);
+  scene.fog = new THREE.FogExp2(0x06100d, 0.014);
 
-  camera = new THREE.PerspectiveCamera(38, vpEl.clientWidth / vpEl.clientHeight, 0.1, 100);
+  camera = new THREE.PerspectiveCamera(38, vpEl.clientWidth / vpEl.clientHeight, 0.1, 130);
 
   renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "high-performance"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
   vpEl.insertBefore(renderer.domElement, vpEl.firstChild);
 
-  scene.add(new THREE.HemisphereLight(0xdff5ea, 0x153525, 0.72));
-  const sun = new THREE.DirectionalLight(0xfffaf0, 1.08);
-  sun.position.set(6, 18, 13);
-  sun.castShadow = true;
-  sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
-  sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
-  sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
-  scene.add(sun);
-  const rim = new THREE.DirectionalLight(0x7cc4ff, 0.42);
-  rim.position.set(-10, 8, -14);
-  scene.add(rim);
+  // Night Broadcast Stadium Lighting (Warm Key Floodlight + Cool Rim + Grass Bounce)
+  scene.add(new THREE.HemisphereLight(0xd8ecff, 0x163824, 0.80));
+
+  const keyLight = new THREE.DirectionalLight(0xfff6e5, 1.32);
+  keyLight.position.set(12, 22, 16);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 2048; keyLight.shadow.mapSize.height = 2048;
+  keyLight.shadow.camera.left = -18; keyLight.shadow.camera.right = 18;
+  keyLight.shadow.camera.top = 18; keyLight.shadow.camera.bottom = -18;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0x88c2ff, 0.58);
+  rimLight.position.set(-14, 14, -18);
+  scene.add(rimLight);
+
+  const fillLight = new THREE.DirectionalLight(0xeef7f2, 0.35);
+  fillLight.position.set(18, 12, -10);
+  scene.add(fillLight);
+
+  // Build Full Stadium & Grass Pitch
+  buildStadium();
 
   pitchGroup = new THREE.Group();
   const pitchMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(32, 28),
-    new THREE.MeshStandardMaterial({map: makePitchTex(), roughness: 0.92})
+    new THREE.MeshStandardMaterial({map: makePitchTex(), roughness: 0.90, metalness: 0.02})
   );
   pitchMesh.rotation.x = -Math.PI / 2;
   pitchMesh.receiveShadow = true;
   pitchGroup.add(pitchMesh);
   scene.add(pitchGroup);
 
+  // FIFA SAOT Clean Blue Studio Floor
   saotFloor = new THREE.Mesh(
-    new THREE.PlaneGeometry(48, 42),
-    new THREE.MeshStandardMaterial({color: 0x3b6fa8, roughness: 0.85})
+    new THREE.PlaneGeometry(60, 52),
+    new THREE.MeshStandardMaterial({color: 0x3568a3, roughness: 0.85})
   );
   saotFloor.rotation.x = -Math.PI / 2;
-  saotFloor.position.y = 0.003;
+  saotFloor.position.y = 0.004;
   saotFloor.receiveShadow = true;
   saotFloor.visible = false;
   scene.add(saotFloor);
 
+  // Broadcast 3D Goal with metallic posts, rear stanchions & woven net texture
   goalGroup = new THREE.Group();
-  const postMat = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.3});
-  const gX = 14.0, gHalfW = 3.66, gH = 2.44, gDepth = 1.65;
-  const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,gH,8), postMat);
+  const postMat = new THREE.MeshStandardMaterial({color: 0xfafcfa, roughness: 0.28, metalness: 0.2});
+  const stanchMat = new THREE.MeshStandardMaterial({color: 0x384641, roughness: 0.5, metalness: 0.5});
+  const gX = 14.0, gHalfW = 3.66, gH = 2.44, gDepth = 1.85;
+
+  const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,gH,12), postMat);
   pL.position.set(gX, gH/2, -gHalfW); pL.castShadow = true; goalGroup.add(pL);
   const pR = pL.clone(); pR.position.z = gHalfW; goalGroup.add(pR);
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,gHalfW*2+0.12,8), postMat);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,gHalfW*2+0.12,12), postMat);
   bar.rotation.x = Math.PI/2; bar.position.set(gX, gH, 0); bar.castShadow = true; goalGroup.add(bar);
-  const netMat = new THREE.MeshBasicMaterial({color: 0xeaf4ef, transparent: true, opacity: 0.12, side: THREE.DoubleSide});
+
+  // Rear metal stanchions
+  [-gHalfW, gHalfW].forEach(sz => {
+    const bp = new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,gH,8), stanchMat);
+    bp.position.set(gX + gDepth, gH/2, sz); goalGroup.add(bp);
+    const topArm = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,gDepth,8), stanchMat);
+    topArm.rotation.z = Math.PI/2; topArm.position.set(gX + gDepth/2, gH, sz); goalGroup.add(topArm);
+  });
+
+  const netTex = makeGoalNetTex();
+  const netMat = new THREE.MeshBasicMaterial({map: netTex, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false});
   const backNet = new THREE.Mesh(new THREE.PlaneGeometry(gHalfW*2, gH), netMat);
   backNet.rotation.y = Math.PI/2; backNet.position.set(gX + gDepth, gH/2, 0); goalGroup.add(backNet);
   const roofNet = new THREE.Mesh(new THREE.PlaneGeometry(gDepth, gHalfW*2), netMat);
@@ -997,64 +1175,66 @@ function init3D(){
   const sideNetR = sideNetL.clone(); sideNetR.position.z = gHalfW; goalGroup.add(sideNetR);
   scene.add(goalGroup);
 
-  players.att = createPlayer3D({jersey:"#f4fbf7", stripe:"#7ec8e3", num:"9", numCol:"#10221a", shorts:0x1b2d3b, sock:0xf0f6f3, boot:0x22b573});
-  players.att2 = createPlayer3D({jersey:"#f4fbf7", stripe:"#7ec8e3", num:"11", numCol:"#10221a", shorts:0x1b2d3b, sock:0xf0f6f3, boot:0x22b573});
-  players.passer = createPlayer3D({jersey:"#f4fbf7", stripe:"#7ec8e3", num:"10", numCol:"#10221a", shorts:0x1b2d3b, sock:0xf0f6f3, boot:0x1a221e});
-  players.def = createPlayer3D({jersey:"#d94848", stripe:"#b83232", num:"4", numCol:"#ffffff", shorts:0x261616, sock:0xc93838, boot:0x151a18});
-  players.def2 = createPlayer3D({jersey:"#d94848", stripe:"#b83232", num:"5", numCol:"#ffffff", shorts:0x261616, sock:0xc93838, boot:0x151a18});
-  players.gk = createPlayer3D({jersey:"#e6b94c", stripe:null, num:"1", numCol:"#151a14", shorts:0x1d1d16, sock:0xe6b94c, boot:0x151a18, isGk:true});
-  Object.values(players).forEach(p => scene.add(p.root));
-
+  // Soccer Ball + soft ground shadow
   ballMesh = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.115, 2),
-    new THREE.MeshStandardMaterial({map: makeBallTex(), roughness: 0.45, flatShading: true})
+    new THREE.SphereGeometry(0.115, 24, 20),
+    new THREE.MeshStandardMaterial({map: makeBallTex(), roughness: 0.36, metalness: 0.05})
   );
   ballMesh.castShadow = true;
   scene.add(ballMesh);
 
+  ballShadow = new THREE.Mesh(
+    new THREE.CircleGeometry(0.14, 16),
+    new THREE.MeshBasicMaterial({color: 0x05140c, transparent: true, opacity: 0.42, depthWrite: false})
+  );
+  ballShadow.rotation.x = -Math.PI/2; ballShadow.position.y = 0.011;
+  scene.add(ballShadow);
+
+  // Stretched jersey pull cloth (dynamically links defender hand to attacker back!)
   jerseyPullMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.03, 0.075, 0.55, 6),
-    new THREE.MeshStandardMaterial({color: 0xf0f8f4, roughness: 0.7, flatShading: true})
+    new THREE.CylinderGeometry(0.024, 0.072, 1.0, 8),
+    new THREE.MeshStandardMaterial({color: 0xf2f8f5, roughness: 0.72})
   );
   jerseyPullMesh.visible = false;
   scene.add(jerseyPullMesh);
 
-  const wallGeo = new THREE.PlaneGeometry(18, 2.2);
-  saotDefWall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({color: 0x3b82f6, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false}));
-  saotDefWall.rotation.y = Math.PI/2; saotDefWall.position.y = 1.1; saotDefWall.visible = false;
+  // Forensic Overlays (STRICTLY HIDDEN before user verdict!)
+  const wallGeo = new THREE.PlaneGeometry(22, 2.3);
+  saotDefWall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({color: 0x3b82f6, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false}));
+  saotDefWall.rotation.y = Math.PI/2; saotDefWall.position.y = 1.15; saotDefWall.visible = false;
   scene.add(saotDefWall);
 
-  saotAttWall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({color: 0xef4444, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false}));
-  saotAttWall.rotation.y = Math.PI/2; saotAttWall.position.y = 1.1; saotAttWall.visible = false;
+  saotAttWall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({color: 0xef4444, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false}));
+  saotAttWall.rotation.y = Math.PI/2; saotAttWall.position.y = 1.15; saotAttWall.visible = false;
   scene.add(saotAttWall);
 
   contactRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.24, 0.025, 8, 20),
+    new THREE.TorusGeometry(0.24, 0.025, 10, 24),
     new THREE.MeshBasicMaterial({color: 0x28a86b})
   );
   contactRing.visible = false; scene.add(contactRing);
 
   armpitRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.16, 0.018, 6, 16),
+    new THREE.TorusGeometry(0.16, 0.018, 8, 20),
     new THREE.MeshBasicMaterial({color: 0x28a86b})
   );
   armpitRing.rotation.x = Math.PI/2; armpitRing.visible = false; scene.add(armpitRing);
 
   sightConeMesh = new THREE.Mesh(
-    new THREE.ConeGeometry(1.1, 8.5, 12, 1, true),
-    new THREE.MeshBasicMaterial({color: 0xe6b94c, transparent: true, opacity: 0.20, side: THREE.DoubleSide, depthWrite: false})
+    new THREE.ConeGeometry(1.15, 8.8, 18, 1, true),
+    new THREE.MeshBasicMaterial({color: 0xe6b94c, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false})
   );
   sightConeMesh.visible = false; scene.add(sightConeMesh);
 
   skidMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.8, 0.22),
-    new THREE.MeshBasicMaterial({color: 0x0b2a17, transparent: true, opacity: 0.65})
+    new THREE.PlaneGeometry(1.9, 0.24),
+    new THREE.MeshBasicMaterial({color: 0x0b2615, transparent: true, opacity: 0.65})
   );
-  skidMesh.rotation.x = -Math.PI/2; skidMesh.position.y = 0.008; skidMesh.visible = false;
+  skidMesh.rotation.x = -Math.PI/2; skidMesh.position.y = 0.009; skidMesh.visible = false;
   scene.add(skidMesh);
 
-  const bitGeo = new THREE.BoxGeometry(0.045, 0.03, 0.045);
-  const bitMat = new THREE.MeshStandardMaterial({color: 0x247846, flatShading: true});
+  const bitGeo = new THREE.BoxGeometry(0.045, 0.028, 0.045);
+  const bitMat = new THREE.MeshStandardMaterial({color: 0x247846});
   for(let i=0;i<10;i++){
     const b = new THREE.Mesh(bitGeo, bitMat);
     b.visible = false; scene.add(b); turfBits.push(b);
@@ -1062,6 +1242,7 @@ function init3D(){
 
   bindVarZoomGestures();
   window.addEventListener("resize", resize3D);
+  loadAllMixamoAssets();
 }
 
 function resize3D(){
@@ -1166,27 +1347,37 @@ function applySaotVisuals(on){
   saotViewOn = !!on;
   document.getElementById("saotToggleBtn").classList.toggle("on", saotViewOn);
   if(!scene) return;
-  scene.background.setHex(saotViewOn ? 0x2a5282 : 0x091611);
-  scene.fog.color.setHex(saotViewOn ? 0x2a5282 : 0x091611);
-  pitchGroup.visible = !saotViewOn;
-  saotFloor.visible = saotViewOn;
+  scene.background.setHex(saotViewOn ? 0x264e80 : 0x06100d);
+  scene.fog.color.setHex(saotViewOn ? 0x264e80 : 0x06100d);
+  scene.fog.density = saotViewOn ? 0.018 : 0.014;
+  if(stadiumGroup) stadiumGroup.visible = !saotViewOn;
+  if(pitchGroup) pitchGroup.visible = !saotViewOn;
+  if(saotFloor) saotFloor.visible = saotViewOn;
+  // Swap Mixamo materials between broadcast PBR & FIFA SAOT matte studio look!
   Object.values(players).forEach(p => {
-    if(p.isGk) return;
-    p.armLowMat.color.setHex(saotViewOn ? 0x162238 : 0xdca886);
+    if(!p || !p.isMixamo) return;
+    const list = saotViewOn ? p.saotMats : p.origMats;
+    list.forEach(({mesh, mat}) => { mesh.material = mat; });
   });
 }
 function toggleSaotView(){ applySaotVisuals(!saotViewOn); }
 
 /* =========================================================
-   3D SCENE CHOREOGRAPHY FOR ALL 14 EPISODE TYPES
+   3D SCENE CHOREOGRAPHY FOR ALL 14 EPISODE TYPES (MIXAMO MOCAP)
    ========================================================= */
-let currentFocus = new THREE.Vector3(6, 0.9, 0);
+let currentFocus = new THREE.Vector3(6, 0.95, 0);
 let currentLineX = 6.2;
 let liveDeltaInfo = null;
 
 function hideAllHelpers(){
-  Object.values(players).forEach(p => { p.root.visible = false; resetPose(p); });
+  Object.values(players).forEach(p => {
+    if(!p || !p.root) return;
+    p.root.visible = false;
+    p.root.position.set(0, 0, 0);
+    p.root.rotation.set(0, 0, 0);
+  });
   ballMesh.visible = true;
+  ballShadow.visible = true;
   jerseyPullMesh.visible = false;
   saotDefWall.visible = false;
   saotAttWall.visible = false;
@@ -1198,68 +1389,78 @@ function hideAllHelpers(){
   liveDeltaInfo = null;
 }
 
+function linkJerseyPull(pDef, pAtt){
+  const a = getBoneWorldPos(pDef, "lefthand", new THREE.Vector3(pDef.root.position.x + 0.4, 1.22, pDef.root.position.z));
+  const b = getBoneWorldPos(pAtt, "spine2", new THREE.Vector3(pAtt.root.position.x - 0.1, 1.24, pAtt.root.position.z));
+  const dist = a.distanceTo(b);
+  if(dist < 0.05 || dist > 1.8){ jerseyPullMesh.visible = false; return; }
+  jerseyPullMesh.visible = true;
+  jerseyPullMesh.position.copy(a).lerp(b, 0.5);
+  jerseyPullMesh.scale.set(1, dist, 1);
+  const dir = new THREE.Vector3().subVectors(b, a).normalize();
+  jerseyPullMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+}
+
 function updateScene3D(ep, t, revealForensics){
-  if(!scene || !ep) return;
+  if(!scene || !ep || !mixamoReady) return;
   hideAllHelpers();
   const tp = ep.keyT || 0.48;
   const par = ep.params || {};
   const ty = ep.type;
+  const simSec = t * 2.4; // 2.4s smooth motion playback window
 
-  // Athletic ready GK by default
-  players.gk.root.visible = true;
-  players.gk.root.position.set(13.5, 0, 0);
-  players.gk.root.rotation.y = Math.PI;
-  poseAthleticIdle(players.gk, t, 0.3);
+  // Default Goalkeeper ready in goal
+  const gk = players.gk;
+  gk.root.visible = true;
+  gk.root.position.set(13.5, 0, 0);
+  gk.root.rotation.y = Math.PI;
+  setMixamoClipTime(gk, "idle", simSec, true);
 
   if(ty === "offside_run"){
     const defBaseX = 6.2;
     const isCome = !!par.comeback;
-    const defX = t < tp ? lerp(defBaseX + (isCome?0.8:-1.4), defBaseX, t/tp) : lerp(defBaseX, defBaseX + (isCome?-0.7:1.8), (t-tp)/(1-tp));
+    const defX = t < tp ? lerp(defBaseX + (isCome?0.8:-1.5), defBaseX, t/tp) : lerp(defBaseX, defBaseX + (isCome?-0.7:1.9), (t-tp)/(1-tp));
     const attPassX = defBaseX + (par.attOffset || 0.14);
     const attX = isCome
-      ? (t < tp ? lerp(attPassX + 2.2, attPassX, t/tp) : lerp(attPassX, attPassX - 2.6, (t-tp)/(1-tp)))
-      : (t < tp ? lerp(attPassX - 2.4, attPassX, t/tp) : lerp(attPassX, attPassX + 3.4, (t-tp)/(1-tp)));
+      ? (t < tp ? lerp(attPassX + 2.3, attPassX, t/tp) : lerp(attPassX, attPassX - 2.6, (t-tp)/(1-tp)))
+      : (t < tp ? lerp(attPassX - 2.5, attPassX, t/tp) : lerp(attPassX, attPassX + 3.5, (t-tp)/(1-tp)));
 
     players.def.root.visible = true;
     players.def.root.position.set(defX, 0, 1.0);
     players.def.root.rotation.y = isCome ? Math.PI : 0;
-    poseRun(players.def, t * 15, 0.92);
+    setMixamoClipTime(players.def, "run", simSec * 1.15, true);
     enforceGroundClamp(players.def);
 
     players.def2.root.visible = true;
     players.def2.root.position.set(defX - 1.1, 0, -2.2);
     players.def2.root.rotation.y = isCome ? Math.PI : 0;
-    poseRun(players.def2, t * 15 + 1.5, 0.86);
+    setMixamoClipTime(players.def2, "run", simSec * 1.15 + 0.35, true);
     enforceGroundClamp(players.def2);
 
     players.att.root.visible = true;
     players.att.root.position.set(attX, 0, -0.5);
     players.att.root.rotation.y = isCome ? Math.PI : 0;
-    poseRun(players.att, t * 16 + 0.6, 1.0);
+    setMixamoClipTime(players.att, "run", simSec * 1.22 + 0.18, true);
     if(par.armTrap){
-      // Attacker points forward asking for the pass (outstretched arm does NOT count!)
-      players.att.rArm.sh.rotation.z = 1.48;
-      players.att.rArm.sh.rotation.x = -0.18;
-      players.att.rArm.elbow.rotation.z = 0.08;
+      aimMixamoArm(players.att, "right", new THREE.Vector3(1.0, 0.08, -0.05));
     }
     enforceGroundClamp(players.att);
 
     players.passer.root.visible = true;
     players.passer.root.position.set(-2.2, 0, 2.6);
-    if(t > tp - 0.14 && t < tp + 0.16){
-      poseKick(players.passer, (t - (tp - 0.14)) / 0.30);
+    players.passer.root.rotation.y = 0.25;
+    if(t > tp - 0.18 && t < tp + 0.24){
+      setMixamoClipTime(players.passer, "kick", (t - (tp - 0.18)) / 0.42, false);
     } else {
-      poseRun(players.passer, t * 12, 0.65);
+      setMixamoClipTime(players.passer, "run", simSec, true);
     }
     enforceGroundClamp(players.passer);
 
     if(t < tp){
-      ballMesh.position.set(-1.7, 0.12, 2.5);
+      ballMesh.position.set(-1.6, 0.115, 2.45);
     } else {
       const k = (t - tp) / (1 - tp);
-      const bx = lerp(-1.7, attX + (isCome?-0.4:0.5), k);
-      const bz = lerp(2.5, -0.5, k);
-      ballMesh.position.set(bx, 0.12 + Math.sin(k*Math.PI)*1.1, bz);
+      ballMesh.position.set(lerp(-1.6, attX + (isCome?-0.4:0.5), k), 0.115 + Math.sin(k*Math.PI)*1.1, lerp(2.45, -0.5, k));
       ballMesh.rotation.z -= 0.25;
     }
 
@@ -1279,25 +1480,26 @@ function updateScene3D(ep, t, revealForensics){
   } else if(ty === "offside_sight"){
     players.def.root.visible = true;
     players.def.root.position.set(7.4, 0, 1.8);
-    poseAthleticIdle(players.def, t, 1.0); enforceGroundClamp(players.def);
+    setMixamoClipTime(players.def, "idle", simSec, true); enforceGroundClamp(players.def);
 
     players.att.root.visible = true;
     players.att.root.position.set(10.8, 0, 0.05);
-    poseAthleticIdle(players.att, t, 0.2);
-    // Subtle ducking/bracing as shot flies past
-    if(t > tp + 0.08) players.att.spine.rotation.z = -0.35;
-    enforceGroundClamp(players.att);
+    setMixamoClipTime(players.att, "idle", simSec + 0.3, true); enforceGroundClamp(players.att);
 
     players.passer.root.visible = true;
     players.passer.root.position.set(1.2, 0, 0.15);
-    if(t > tp - 0.14 && t < tp + 0.16) poseKick(players.passer, (t - (tp - 0.14))/0.30);
-    else poseRun(players.passer, t*10, 0.5);
+    if(t > tp - 0.18 && t < tp + 0.24) setMixamoClipTime(players.passer, "kick", (t - (tp - 0.18))/0.42, false);
+    else setMixamoClipTime(players.passer, "idle", simSec, true);
     enforceGroundClamp(players.passer);
 
-    if(t < tp) ballMesh.position.set(1.6, 0.12, 0.15);
+    if(t > tp + 0.15){
+      setMixamoClipTime(gk, "dive", (t - (tp + 0.15)) / (1 - (tp + 0.15)), false);
+    }
+
+    if(t < tp) ballMesh.position.set(1.65, 0.115, 0.15);
     else {
       const k = (t - tp) / (1 - tp);
-      ballMesh.position.set(lerp(1.6, 14.8, k), 0.12 + Math.sin(k*Math.PI)*0.85 + 0.4*k, lerp(0.15, -0.8, k));
+      ballMesh.position.set(lerp(1.65, 14.8, k), 0.115 + Math.sin(k*Math.PI)*0.85 + 0.4*k, lerp(0.15, -0.8, k));
       ballMesh.rotation.z -= 0.3;
     }
     currentLineX = 7.6;
@@ -1307,32 +1509,36 @@ function updateScene3D(ep, t, revealForensics){
       saotDefWall.position.x = getMaxPlayableX(players.def); saotDefWall.visible = true;
       saotAttWall.position.x = getMaxPlayableX(players.att); saotAttWall.visible = true;
       sightConeMesh.visible = true;
-      sightConeMesh.position.set(9.2, 1.25, 0.08);
+      sightConeMesh.position.set(9.2, 1.30, 0.08);
       sightConeMesh.rotation.z = -Math.PI/2;
       liveDeltaInfo = {text: "ОБЗОР ПЕРЕКРЫТ · ВНЕ ИГРЫ", off: true};
     }
 
   } else if(ty === "offside_passive"){
     const defX = 6.2;
-    players.def.root.visible = true; players.def.root.position.set(defX, 0, 0.4); poseRun(players.def, t*11, 0.6); enforceGroundClamp(players.def);
-    players.att.root.visible = true; players.att.root.position.set(8.8, 0, -2.6); poseAthleticIdle(players.att, t, 0.8); enforceGroundClamp(players.att);
+    players.def.root.visible = true; players.def.root.position.set(defX, 0, 0.4);
+    setMixamoClipTime(players.def, "run", simSec * 0.9, true); enforceGroundClamp(players.def);
+
+    players.att.root.visible = true; players.att.root.position.set(8.8, 0, -2.6);
+    setMixamoClipTime(players.att, "idle", simSec, true); enforceGroundClamp(players.att);
+
     const x11 = t < tp ? lerp(3.4, 5.4, t/tp) : lerp(5.4, 10.6, (t-tp)/(1-tp));
     players.att2.root.visible = true; players.att2.root.position.set(x11, 0, 2.0);
-    if(t > 0.72 && t < 0.92) poseKick(players.att2, (t - 0.72)/0.20);
-    else poseRun(players.att2, t*16, 1.0);
+    if(t > 0.72) setMixamoClipTime(players.att2, "kick", (t - 0.72)/0.28, false);
+    else setMixamoClipTime(players.att2, "run", simSec * 1.2, true);
     enforceGroundClamp(players.att2);
 
     players.passer.root.visible = true; players.passer.root.position.set(-1.0, 0, 3.6);
-    if(t > tp - 0.14 && t < tp + 0.16) poseKick(players.passer, (t - (tp - 0.14))/0.30);
-    else poseRun(players.passer, t*10, 0.5);
+    if(t > tp - 0.18 && t < tp + 0.24) setMixamoClipTime(players.passer, "kick", (t - (tp - 0.18))/0.42, false);
+    else setMixamoClipTime(players.passer, "run", simSec, true);
     enforceGroundClamp(players.passer);
 
-    if(t < tp) ballMesh.position.set(-0.6, 0.12, 3.5);
+    if(t < tp) ballMesh.position.set(-0.6, 0.115, 3.5);
     else {
       const k = (t - tp)/(1 - tp);
       if(k < 0.65){
         const kk = k/0.65;
-        ballMesh.position.set(lerp(-0.6, lerp(5.4, 10.6, 0.65), kk), 0.12 + Math.sin(kk*Math.PI)*0.8, lerp(3.5, 2.0, kk));
+        ballMesh.position.set(lerp(-0.6, lerp(5.4, 10.6, 0.65), kk), 0.115 + Math.sin(kk*Math.PI)*0.8, lerp(3.5, 2.0, kk));
       } else {
         const kk = (k-0.65)/0.35;
         ballMesh.position.set(lerp(lerp(5.4, 10.6, 0.65), 14.6, kk), 0.25 + kk*0.5, lerp(2.0, 0.4, kk));
@@ -1350,65 +1556,54 @@ function updateScene3D(ep, t, revealForensics){
     }
 
   } else if(ty === "tackle_clean"){
-    // VERIFIED CLEAN TACKLE GEOMETRY:
-    // At hitT: Ball is at (baseX + 0.32, 0.115, 0.04)
-    // Attacker #9 is BEHIND the ball at (baseX - 0.35, 0, -0.22) -> 0.67m CLEAR GAP from defender's boot!
-    // Defender #4 slides flat on grass, leading boot contacts BALL cleanly at (baseX + 0.26, 0.15, 0.04)!
     const baseX = par.inBox ? 6.4 : -3.4;
     const hitT = tp;
-    const attX = t < hitT
-      ? lerp(baseX - 2.35, baseX - 0.35, t/hitT)
-      : lerp(baseX - 0.35, baseX + 1.05, (t - hitT)/(1 - hitT));
-    const defX = lerp(baseX + 2.85, baseX + 1.15, Math.min(t/hitT, 1));
-    const defZ = lerp(1.40, 0.36, Math.min(t/hitT, 1));
+    const attX = t < hitT ? lerp(baseX - 2.45, baseX - 0.42, t/hitT) : lerp(baseX - 0.42, baseX + 1.05, (t - hitT)/(1 - hitT));
+    const defX = lerp(baseX + 2.65, baseX + 0.92, Math.min(t/hitT, 1));
+    const defZ = lerp(1.35, 0.34, Math.min(t/hitT, 1));
 
     players.att.root.visible = true;
-    players.att.root.position.set(attX, 0, -0.22);
-    poseRun(players.att, t*16, 1.0);
+    players.att.root.position.set(attX, 0, -0.26);
+    setMixamoClipTime(players.att, "run", simSec * 1.2, true);
     if(t > hitT - 0.02){
-      // Attacker cleanly hops over as ball is poked away
       const hk = Math.min(1, (t - (hitT - 0.02)) / 0.32);
       players.att.root.position.y = Math.sin(hk * Math.PI) * 0.42;
-      players.att.lLeg.knee.rotation.z = -1.25;
-      players.att.rLeg.knee.rotation.z = -1.05;
     }
     enforceGroundClamp(players.att);
 
     players.def.root.visible = true;
     players.def.root.position.set(defX, 0, defZ);
-    players.def.root.rotation.y = Math.PI - 0.25;
-    if(t > 0.26){
-      const enterK = smoothstep(0.26, 0.46, t);
-      poseSlide(players.def, enterK, "clean");
+    players.def.root.rotation.y = Math.PI - 0.26;
+    if(t > 0.20){
+      const sk = (t - 0.20) / 0.72;
+      setMixamoClipTime(players.def, "slide", sk, false);
       skidMesh.visible = true;
-      skidMesh.position.set(defX + 0.85, 0.008, defZ + 0.20);
+      skidMesh.position.set(defX + 0.75, 0.009, defZ + 0.18);
       skidMesh.rotation.z = 0.24;
       const tk = Math.min(1, (t - 0.26) / 0.45);
       turfBits.forEach((b, i) => {
         b.visible = true;
-        b.position.set(defX - 0.55 + (i%4)*0.14, 0.05 + Math.sin(tk*Math.PI)*(0.15 + (i%3)*0.07), defZ - 0.12 + (i%3-1)*0.12);
+        b.position.set(defX - 0.50 + (i%4)*0.14, 0.05 + Math.sin(tk*Math.PI)*(0.15 + (i%3)*0.07), defZ - 0.12 + (i%3-1)*0.12);
       });
     } else {
-      poseRun(players.def, t*15, 0.92);
+      setMixamoClipTime(players.def, "run", simSec * 1.2, true);
     }
     enforceGroundClamp(players.def);
 
     if(t < hitT){
-      // Ball dribbled slightly ahead of attacker's stride
-      ballMesh.position.set(attX + 0.67, 0.12, 0.04);
+      ballMesh.position.set(attX + 0.72, 0.115, 0.04);
     } else {
       const k = (t - hitT) / (1 - hitT);
-      // Clean deflection sideways away from attacker!
-      ballMesh.position.set(lerp(baseX + 0.32, baseX - 1.5, k), 0.12 + Math.sin(k*Math.PI)*0.34, lerp(0.04, -2.6, k));
+      ballMesh.position.set(lerp(baseX + 0.30, baseX - 1.55, k), 0.115 + Math.sin(k*Math.PI)*0.34, lerp(0.04, -2.6, k));
       ballMesh.rotation.x += 0.38;
     }
-    currentLineX = baseX + 0.28;
-    currentFocus.set(baseX + 0.20, 0.36, 0.02);
+    currentLineX = baseX + 0.26;
+    currentFocus.set(baseX + 0.20, 0.42, 0.02);
 
     if(revealForensics){
       contactRing.visible = true;
       contactRing.material.color.setHex(0x28a86b);
-      contactRing.position.set(baseX + 0.32, 0.14, 0.04);
+      contactRing.position.set(baseX + 0.30, 0.14, 0.04);
       contactRing.rotation.set(Math.PI/2, 0, 0);
       liveDeltaInfo = {text: "ЧИСТО В МЯЧ · БЕЗ КОНТАКТА", off: false};
     }
@@ -1417,59 +1612,50 @@ function updateScene3D(ep, t, revealForensics){
     const isStuds = (ty === "tackle_studs");
     const baseX = par.inBox ? 6.4 : -4.2;
     const hitT = tp;
-    const attX = t < hitT ? lerp(baseX - 2.3, baseX, t/hitT) : lerp(baseX, baseX + 0.72, (t-hitT)/(1-hitT));
-    const defX = lerp(baseX + 2.6, baseX + (isStuds ? 0.82 : 0.85), Math.min(t/hitT, 1));
-    const defZ = lerp(1.05, 0.15, Math.min(t/hitT, 1));
+    const attX = t < hitT ? lerp(baseX - 2.3, baseX, t/hitT) : lerp(baseX, baseX + 0.70, (t-hitT)/(1-hitT));
+    const defX = lerp(baseX + 2.5, baseX + 0.72, Math.min(t/hitT, 1));
+    const defZ = lerp(0.95, 0.12, Math.min(t/hitT, 1));
 
     players.att.root.visible = true;
     players.att.root.position.set(attX, 0, 0);
     if(t <= hitT){
-      poseRun(players.att, t*16, 1.0);
+      setMixamoClipTime(players.att, "run", simSec * 1.2, true);
     } else {
-      const fk = smoothstep(hitT, hitT + 0.30, t);
-      players.att.pelvis.position.y = lerp(0.90, 0.26, fk);
-      players.att.pelvis.rotation.z = -fk * 1.44;
-      players.att.pelvis.rotation.x = fk * 0.38;
-      players.att.spine.rotation.z = -0.35 * fk;
-      players.att.lArm.sh.rotation.z = 1.8 * fk; players.att.lArm.elbow.rotation.z = 0.6;
-      players.att.rArm.sh.rotation.z = 1.5 * fk; players.att.rArm.elbow.rotation.z = 0.5;
-      players.att.lLeg.knee.rotation.z = -0.75;
-      players.att.rLeg.knee.rotation.z = -0.45;
+      setMixamoClipTime(players.att, "fall", (t - hitT) / (1 - hitT), false);
     }
     enforceGroundClamp(players.att);
 
     players.def.root.visible = true;
     players.def.root.position.set(defX, 0, defZ);
-    players.def.root.rotation.y = Math.PI - (isStuds ? 0.10 : 0.14);
-    if(t > 0.26){
-      const enterK = smoothstep(0.26, 0.46, t);
-      poseSlide(players.def, enterK, isStuds ? "studs" : "late");
-      skidMesh.visible = true; skidMesh.position.set(defX + 0.8, 0.008, defZ);
+    players.def.root.rotation.y = Math.PI - 0.12;
+    if(t > 0.20){
+      setMixamoClipTime(players.def, "slide", (t - 0.20) / 0.72, false);
+      if(isStuds) players.def.root.position.y += 0.12; // lunging high studs off turf!
+      skidMesh.visible = true; skidMesh.position.set(defX + 0.75, 0.009, defZ);
     } else {
-      poseRun(players.def, t*15, 0.92);
+      setMixamoClipTime(players.def, "run", simSec * 1.2, true);
     }
     enforceGroundClamp(players.def);
 
     if(!par.dogso && !isStuds){
       players.def2.root.visible = true;
       players.def2.root.position.set(baseX + 3.2, 0, -2.4);
-      poseRun(players.def2, t*12, 0.72); enforceGroundClamp(players.def2);
+      setMixamoClipTime(players.def2, "run", simSec, true); enforceGroundClamp(players.def2);
     }
 
-    // Attacker pokes the ball AWAY before defender arrives late into his leg!
-    if(t < hitT * 0.76) ballMesh.position.set(attX + 0.44, 0.12, 0);
+    if(t < hitT * 0.74) ballMesh.position.set(attX + 0.44, 0.115, 0);
     else {
-      const k = (t - hitT*0.76) / (1 - hitT*0.76);
-      ballMesh.position.set(lerp(baseX + 0.12, baseX + 2.8, k), 0.12, lerp(0, -0.9, k));
+      const k = (t - hitT*0.74) / (1 - hitT*0.74);
+      ballMesh.position.set(lerp(baseX + 0.12, baseX + 2.8, k), 0.115, lerp(0, -0.9, k));
       ballMesh.rotation.z -= 0.28;
     }
     currentLineX = baseX + 0.15;
-    currentFocus.set(baseX + 0.15, isStuds ? 0.46 : 0.34, 0.04);
+    currentFocus.set(baseX + 0.15, isStuds ? 0.50 : 0.38, 0.04);
 
     if(revealForensics){
       contactRing.visible = true;
       contactRing.material.color.setHex(isStuds ? 0xef4444 : 0xe6b94c);
-      contactRing.position.set(baseX + 0.02, isStuds ? 0.40 : 0.18, 0.02);
+      contactRing.position.set(baseX + 0.02, isStuds ? 0.42 : 0.18, 0.02);
       contactRing.rotation.set(0, 0, 0);
       liveDeltaInfo = {text: isStuds ? "ШИПЫ В ГОЛЕНОСТОП · 🟥 КК" : "ПОЗДНИЙ КОНТАКТ В НОГУ", off: true};
     }
@@ -1479,42 +1665,27 @@ function updateScene3D(ep, t, revealForensics){
     const hitT = tp;
     const attX = t < hitT ? lerp(baseX - 2.2, baseX, t/hitT) : lerp(baseX, baseX + 1.2, (t-hitT)/(1-hitT));
     players.att.root.visible = true;
-    players.att.root.position.set(attX, 0, -0.38);
-    if(t <= hitT){
-      poseRun(players.att, t*16, 1.0);
-    } else {
-      const fk = smoothstep(hitT, hitT + 0.28, t);
-      players.att.pelvis.position.y = lerp(0.94, 0.28, fk);
-      players.att.pelvis.rotation.z = -fk * 1.42;
-      players.att.spine.rotation.z = 0.22 * fk; // theatrical arched back!
-      players.att.lLeg.knee.rotation.z = -1.45 * fk;
-      players.att.rLeg.knee.rotation.z = -1.45 * fk;
-      players.att.lArm.sh.rotation.z = 2.4 * fk; players.att.lArm.sh.rotation.x = 0.45 * fk;
-      players.att.rArm.sh.rotation.z = 2.4 * fk; players.att.rArm.sh.rotation.x = -0.45 * fk;
-    }
+    players.att.root.position.set(attX, 0, -0.44);
+    if(t <= hitT) setMixamoClipTime(players.att, "run", simSec * 1.2, true);
+    else setMixamoClipTime(players.att, "fall", (t - hitT) / (1 - hitT), false);
     enforceGroundClamp(players.att);
 
     players.def.root.visible = true;
-    players.def.root.position.set(baseX + 0.58, 0, 0.42);
+    players.def.root.position.set(baseX + 0.62, 0, 0.52);
     players.def.root.rotation.y = Math.PI - 0.35;
-    poseAthleticIdle(players.def, t, 0.5);
-    if(t > 0.28 && t < hitT - 0.04){
-      players.def.rLeg.hip.rotation.z = 0.50; players.def.rLeg.knee.rotation.z = -0.18;
-    } else if(t >= hitT - 0.04){
-      players.def.rLeg.hip.rotation.z = -0.18; players.def.rLeg.knee.rotation.z = -1.1;
-    }
+    setMixamoClipTime(players.def, "idle", simSec, true);
     enforceGroundClamp(players.def);
 
-    ballMesh.position.set(lerp(baseX - 1.8, baseX + 2.4, t), 0.12, -0.38);
+    ballMesh.position.set(lerp(baseX - 1.8, baseX + 2.4, t), 0.115, -0.44);
     currentLineX = baseX + 0.25;
-    currentFocus.set(baseX + 0.25, 0.45, 0.0);
+    currentFocus.set(baseX + 0.25, 0.50, 0.0);
 
     if(revealForensics){
       contactRing.visible = true;
       contactRing.material.color.setHex(0xe6b94c);
-      contactRing.position.set(baseX + 0.25, 0.22, 0.02);
+      contactRing.position.set(baseX + 0.25, 0.22, 0.04);
       contactRing.rotation.set(Math.PI/2, 0, 0);
-      liveDeltaInfo = {text: "ПРОСВЕТ 24 СМ · СИМУЛЯЦИЯ (🟨)", off: true};
+      liveDeltaInfo = {text: "ПРОСВЕТ БЕЗ КОНТАКТА · СИМУЛЯЦИЯ (🟨)", off: true};
     }
 
   } else if(ty.startsWith("hand_")){
@@ -1528,22 +1699,22 @@ function updateScene3D(ep, t, revealForensics){
     if(isScorer){
       players.att.root.visible = true;
       players.att.root.position.set(10.5, 0, 0.3);
-      poseRun(players.att, t*11, 0.55);
-      // Natural tucked arm right against ribcage
-      players.att.rArm.sh.rotation.z = 0.12; players.att.rArm.sh.rotation.x = -0.06; players.att.rArm.elbow.rotation.z = 0.45;
+      setMixamoClipTime(players.att, "run", simSec * 0.85, true);
       enforceGroundClamp(players.att);
-      players.def.root.visible = true; players.def.root.position.set(9.4, 0, 1.2); poseAthleticIdle(players.def, t, 1.2); enforceGroundClamp(players.def);
+      players.def.root.visible = true; players.def.root.position.set(9.4, 0, 1.2);
+      setMixamoClipTime(players.def, "idle", simSec, true); enforceGroundClamp(players.def);
 
-      if(t < hitT) ballMesh.position.set(lerp(5.2, 10.55, t/hitT), lerp(0.8, 1.15, t/hitT), lerp(3.4, 0.52, t/hitT));
+      const hitPt = getBoneWorldPos(players.att, "rightforearm", new THREE.Vector3(10.55, 1.15, 0.54));
+      if(t < hitT) ballMesh.position.set(lerp(5.2, hitPt.x, t/hitT), lerp(0.8, hitPt.y, t/hitT), lerp(3.4, hitPt.z, t/hitT));
       else {
         const k = (t - hitT)/(1 - hitT);
-        ballMesh.position.set(lerp(10.55, 14.6, k), lerp(1.15, 0.75, k), lerp(0.52, 0.2, k));
+        ballMesh.position.set(lerp(hitPt.x, 14.6, k), lerp(hitPt.y, 0.75, k), lerp(hitPt.z, 0.2, k));
       }
       currentLineX = 10.5;
       currentFocus.set(10.5, 1.1, 0.4);
       if(revealForensics){
         contactRing.visible = true; contactRing.material.color.setHex(0xef4444);
-        contactRing.position.set(10.55, 1.15, 0.54);
+        contactRing.position.copy(hitPt);
         liveDeltaInfo = {text: "ГОЛ ОТ РУКИ АВТОРА · ОТМЕНА", off: true};
       }
     } else {
@@ -1551,71 +1722,59 @@ function updateScene3D(ep, t, revealForensics){
       players.def2.root.visible = true;
       players.def2.root.position.set(dX, 0, 0.15);
       players.def2.root.rotation.y = Math.PI; // facing -X!
-      poseAthleticIdle(players.def2, t, 0.2);
 
-      // VERIFIED ARM ABDUCTION SIGNS (ZERO HEAD CLIPPING!):
-      // On rArm (local +Z), NEGATIVE rotation.x swings arm OUTWARD away from head!
-      // On lArm (local -Z), POSITIVE rotation.x swings arm OUTWARD away from head!
+      let hitPt;
       if(isHigh){
-        // Clearly raised unnatural right arm stretched UP AND OUTWARD (distHead = 0.68m!)
-        players.def2.rArm.sh.rotation.x = -2.05;
-        players.def2.rArm.sh.rotation.z = 0.15;
-        players.def2.rArm.elbow.rotation.x = -0.22;
-        players.def2.rArm.elbow.rotation.z = 0.15;
-        players.def2.lArm.sh.rotation.x = 0.35;
-        players.def2.lArm.elbow.rotation.z = 0.70;
+        setMixamoClipTime(players.def2, "idle", simSec, true);
+        // Exact quaternion arm aiming: UP and OUTWARD (-Z in world since defender faces -X -> ZERO head clipping!)
+        aimMixamoArm(players.def2, "right", new THREE.Vector3(-0.18, 0.74, -0.68));
+        enforceGroundClamp(players.def2);
+        const fPos = getBoneWorldPos(players.def2, "rightforearm", new THREE.Vector3(dX, 1.55, -0.32));
+        const hPos = getBoneWorldPos(players.def2, "righthand", new THREE.Vector3(dX, 1.72, -0.50));
+        hitPt = fPos.lerp(hPos, 0.6);
       } else if(isSh){
-        // Natural blocking stance — arm tucked cleanly alongside torso, hit is on upper shoulder/sleeve!
-        players.def2.rArm.sh.rotation.x = -0.10;
-        players.def2.rArm.sh.rotation.z = 0.08;
-        players.def2.rArm.elbow.rotation.z = 0.48;
+        setMixamoClipTime(players.def2, "idle", simSec, true);
+        enforceGroundClamp(players.def2);
+        hitPt = getBoneWorldPos(players.def2, "rightarm", new THREE.Vector3(dX, 1.44, -0.08));
+        hitPt.y += 0.05; // strictly above armpit on upper shoulder/sleeve!
       } else if(isSup){
-        // Sliding with natural supporting arm braced cleanly against turf!
-        poseSlide(players.def2, 1.0, "clean");
-        players.def2.rArm.sh.rotation.z = -1.22;
-        players.def2.rArm.sh.rotation.x = -0.18;
-        players.def2.rArm.elbow.rotation.z = 0.12;
-      } else if(isDelib){
-        // Mid-air deliberate goalkeeper dive sideways toward +Z (arms stretched cleanly outward!)
-        const dk = smoothstep(0.10, hitT, t);
-        players.def2.pelvis.position.y = lerp(0.88, 0.72, dk);
-        players.def2.pelvis.rotation.x = -1.05 * dk; // leans cleanly toward world +Z
-        players.def2.spine.rotation.x = -0.18 * dk;
-        players.def2.lArm.sh.rotation.x = lerp(0.22, 2.35, dk); // leading left arm stretches straight out to world +Z!
-        players.def2.lArm.sh.rotation.z = 0.15 * dk;
-        players.def2.lArm.elbow.rotation.z = lerp(0.85, 0.10, dk);
-        players.def2.rArm.sh.rotation.x = lerp(-0.22, -1.05, dk);
-        players.def2.rArm.elbow.rotation.z = 0.45 * dk;
+        setMixamoClipTime(players.def2, "slide", 0.55, false);
+        enforceGroundClamp(players.def2);
+        hitPt = getBoneWorldPos(players.def2, "rightforearm", new THREE.Vector3(dX, 0.30, -0.15));
+      } else {
+        // Deliberate goalkeeper dive on goal line using Mixamo dive.fbx!
+        setMixamoClipTime(players.def2, "dive", smoothstep(0.05, 0.85, t), false);
+        enforceGroundClamp(players.def2);
+        const lh = getBoneWorldPos(players.def2, "lefthand", new THREE.Vector3(dX, 1.0, 0.85));
+        const rh = getBoneWorldPos(players.def2, "righthand", new THREE.Vector3(dX, 1.0, -0.85));
+        hitPt = (Math.abs(lh.z) > Math.abs(rh.z) ? lh : rh);
       }
-      enforceGroundClamp(players.def2);
 
       players.att.root.visible = true;
       players.att.root.position.set(4.5, 0, 0.2);
-      if(t < 0.28) poseKick(players.att, t / 0.28);
-      else poseAthleticIdle(players.att, t, 0.4);
+      if(t < 0.34) setMixamoClipTime(players.att, "kick", t / 0.34, false);
+      else setMixamoClipTime(players.att, "idle", simSec, true);
       enforceGroundClamp(players.att);
 
-      // Exact verified ball-impact world coordinates matching limb positions!
-      const hitY = isHigh ? 1.66 : isSh ? 1.38 : isSup ? 0.24 : 0.68;
-      const hitZ = isHigh ? -0.44 : isSh ? -0.07 : isSup ? -0.22 : 1.16;
       if(t < hitT){
         const k = t / hitT;
-        ballMesh.position.set(lerp(4.9, dX - 0.12, k), lerp(0.45, hitY, k), lerp(0.2, hitZ, k));
+        ballMesh.position.set(lerp(4.95, hitPt.x - 0.12, k), lerp(0.45, hitPt.y, k), lerp(0.2, hitPt.z, k));
       } else {
         const k = (t - hitT) / (1 - hitT);
-        ballMesh.position.set(lerp(dX - 0.12, dX - 2.6, k), lerp(hitY, 0.2, k), lerp(hitZ, hitZ + 1.4, k));
+        ballMesh.position.set(lerp(hitPt.x - 0.12, hitPt.x - 2.6, k), lerp(hitPt.y, 0.18, k), lerp(hitPt.z, hitPt.z + 1.3, k));
       }
       ballMesh.rotation.z -= 0.3;
       currentLineX = dX;
-      currentFocus.set(dX, isSup ? 0.45 : isDelib ? 0.85 : 1.30, isHigh ? -0.15 : isDelib ? 0.65 : 0.05);
+      currentFocus.set(dX, Math.max(0.55, hitPt.y - 0.18), hitPt.z * 0.5);
 
       if(revealForensics){
         contactRing.visible = true;
         contactRing.material.color.setHex((isHigh || isDelib) ? 0xef4444 : 0x28a86b);
-        contactRing.position.set(dX - 0.12, hitY, hitZ);
+        contactRing.position.set(hitPt.x - 0.12, hitPt.y, hitPt.z);
         if(isHigh || isSh){
+          const shPos = getBoneWorldPos(players.def2, "rightarm", new THREE.Vector3(dX, 1.32, -0.09));
           armpitRing.visible = true;
-          armpitRing.position.set(dX, 1.25, -0.09);
+          armpitRing.position.set(shPos.x, shPos.y - 0.10, shPos.z);
         }
         liveDeltaInfo = {
           text: isHigh ? "НЕЕСТЕСТВЕННАЯ РУКА · 11-М + 🟨"
@@ -1630,40 +1789,30 @@ function updateScene3D(ep, t, revealForensics){
   } else if(ty === "hold_box" || ty === "hold_adv_goal"){
     const isAdv = (ty === "hold_adv_goal");
     const attX = isAdv ? lerp(-3.6, 5.2, t) : lerp(-4.2, 2.2, Math.min(t*1.15, 1));
-    const fell = (!isAdv && t > 0.78);
+    const fell = (!isAdv && t > 0.72);
     const pullActive = isAdv ? (t < 0.52) : !fell;
 
     players.att.root.visible = true;
     players.att.root.position.set(attX, 0, 0.2);
-    if(fell){
-      const fk = smoothstep(0.78, 0.96, t);
-      players.att.pelvis.position.y = lerp(0.90, 0.28, fk);
-      players.att.pelvis.rotation.z = -1.40 * fk;
-      players.att.spine.rotation.z = -0.25 * fk;
-    } else {
-      poseRun(players.att, t*16, 1.0);
-    }
+    if(fell) setMixamoClipTime(players.att, "fall", (t - 0.72) / 0.28, false);
+    else setMixamoClipTime(players.att, "run", simSec * 1.25, true);
     enforceGroundClamp(players.att);
 
-    const defLag = isAdv && t > 0.52 ? lerp(0.85, 2.6, (t-0.52)/0.48) : 0.82;
+    const defLag = isAdv && t > 0.52 ? lerp(0.86, 2.6, (t-0.52)/0.48) : 0.84;
     players.def.root.visible = true;
-    players.def.root.position.set(attX - defLag, 0, 0.35);
-    poseRun(players.def, t*16 + 0.3, 0.95);
+    players.def.root.position.set(attX - defLag, 0, 0.34);
+    setMixamoClipTime(players.def, "run", simSec * 1.25 + 0.15, true);
     if(pullActive){
-      players.def.lArm.sh.rotation.z = 1.48;
-      players.def.lArm.sh.rotation.x = 0.08;
-      players.def.lArm.elbow.rotation.z = 0.08;
-      jerseyPullMesh.visible = true;
-      jerseyPullMesh.position.set(attX - 0.36, 1.24, 0.26);
-      jerseyPullMesh.rotation.z = Math.PI/2;
+      aimMixamoArm(players.def, "left", new THREE.Vector3(1.0, -0.06, -0.14));
     }
     enforceGroundClamp(players.def);
+    if(pullActive) linkJerseyPull(players.def, players.att);
 
     if(isAdv && t > 0.62){
       const k = (t - 0.62)/0.38;
-      ballMesh.position.set(lerp(attX + 0.4, 14.6, k), 0.12 + Math.sin(k*Math.PI)*0.8, lerp(0.2, -0.6, k));
+      ballMesh.position.set(lerp(attX + 0.45, 14.6, k), 0.115 + Math.sin(k*Math.PI)*0.8, lerp(0.2, -0.6, k));
     } else {
-      ballMesh.position.set(attX + 0.55, 0.12, 0.18);
+      ballMesh.position.set(attX + 0.58, 0.115, 0.18);
     }
     currentLineX = -2.5;
     currentFocus.set(Math.max(-2.5, attX - 0.2), 1.0, 0.2);
@@ -1681,15 +1830,12 @@ function updateScene3D(ep, t, revealForensics){
   } else if(ty === "glt_line"){
     const isGoal = !!par.overLine;
     const peakX = isGoal ? 14.205 : 14.01;
-    players.gk.root.position.set(13.85, 0, -0.95);
-    players.gk.pelvis.position.y = 0.55;
-    players.gk.pelvis.rotation.x = -1.05; // reaches cleanly toward +Z (ball at z=0)
-    players.gk.lArm.sh.rotation.x = 2.15; players.gk.lArm.elbow.rotation.z = 0.15;
-    players.gk.rArm.sh.rotation.x = -0.35; players.gk.rArm.elbow.rotation.z = 0.55;
-    enforceGroundClamp(players.gk);
+    gk.root.position.set(13.85, 0, -0.85);
+    setMixamoClipTime(gk, "dive", smoothstep(0.15, 0.85, t), false);
+    enforceGroundClamp(gk);
 
     const bx = t < 0.55 ? lerp(11.6, peakX, t/0.55) : lerp(peakX, 12.6, (t-0.55)/0.45);
-    const by = t < 0.55 ? lerp(2.15, 0.12, Math.pow(t/0.55, 1.3)) : 0.12 + Math.sin(((t-0.55)/0.45)*Math.PI)*0.4;
+    const by = t < 0.55 ? lerp(2.15, 0.115, Math.pow(t/0.55, 1.3)) : 0.115 + Math.sin(((t-0.55)/0.45)*Math.PI)*0.4;
     ballMesh.position.set(bx, by, 0.0);
     ballMesh.rotation.z -= 0.22;
     currentLineX = 14.06;
@@ -1706,41 +1852,38 @@ function updateScene3D(ep, t, revealForensics){
     const isOff = (ty === "pen_gk_off");
     const kickT = tp;
     const penX = 3.0;
-    const gkX = isOff ? lerp(14.0, 13.52, Math.min(t / kickT, 1)) : 13.98;
-    players.gk.root.position.set(gkX, 0, 0);
-    if(t > kickT + 0.04){
-      const dk = smoothstep(kickT + 0.04, kickT + 0.30, t);
-      players.gk.pelvis.position.y = lerp(0.88, 0.52, dk);
-      players.gk.pelvis.rotation.x = 1.12 * dk; // dives toward -Z
-      players.gk.rArm.sh.rotation.x = -2.25 * dk; players.gk.rArm.elbow.rotation.z = 0.15;
-      players.gk.root.position.z = lerp(0, -1.6, dk);
+    const gkX = isOff ? lerp(14.0, 13.48, Math.min(t / kickT, 1)) : 13.98;
+    gk.root.position.set(gkX, 0, 0);
+    if(t > kickT + 0.03){
+      const dk = (t - (kickT + 0.03)) / (1 - (kickT + 0.03));
+      setMixamoClipTime(gk, "dive", dk, false);
+      gk.root.position.z = lerp(0, -1.45, Math.min(1, dk * 1.3));
+    } else {
+      setMixamoClipTime(gk, "idle", simSec, true);
     }
-    enforceGroundClamp(players.gk);
+    enforceGroundClamp(gk);
 
-    const kX = lerp(penX - 2.6, penX - 0.32, Math.min(t / kickT, 1));
+    const kX = lerp(penX - 2.6, penX - 0.34, Math.min(t / kickT, 1));
     players.att.root.visible = true;
     players.att.root.position.set(kX, 0, 0);
-    if(!isOff && t > kickT){
-      const sk = smoothstep(kickT, kickT + 0.28, t);
-      players.att.pelvis.position.y = lerp(0.90, 0.30, sk);
-      players.att.pelvis.rotation.z = 1.25 * sk;
-      players.att.spine.rotation.z = -0.35 * sk;
-    } else if(t > kickT - 0.14 && t < kickT + 0.12){
-      poseKick(players.att, (t - (kickT - 0.14))/0.26);
+    if(!isOff && t > kickT + 0.04){
+      setMixamoClipTime(players.att, "fall", (t - (kickT + 0.04)) / (1 - (kickT + 0.04)), false);
+    } else if(t > kickT - 0.16 && t <= kickT + 0.14){
+      setMixamoClipTime(players.att, "kick", (t - (kickT - 0.16)) / 0.30, false);
     } else {
-      poseRun(players.att, t*14, t < kickT ? 0.92 : 0.2);
+      setMixamoClipTime(players.att, "run", simSec * 1.1, true);
     }
     enforceGroundClamp(players.att);
 
     if(t < kickT){
-      ballMesh.position.set(penX, 0.12, 0);
+      ballMesh.position.set(penX, 0.115, 0);
     } else {
       const k = (t - kickT)/(1 - kickT);
       if(isOff){
-        if(k < 0.55) ballMesh.position.set(lerp(penX, 13.45, k/0.55), lerp(0.12, 0.72, k/0.55), lerp(0, -1.75, k/0.55));
+        if(k < 0.55) ballMesh.position.set(lerp(penX, 13.45, k/0.55), lerp(0.115, 0.72, k/0.55), lerp(0, -1.75, k/0.55));
         else ballMesh.position.set(lerp(13.45, 11.4, (k-0.55)/0.45), lerp(0.72, 0.15, (k-0.55)/0.45), lerp(-1.75, -3.4, (k-0.55)/0.45));
       } else {
-        ballMesh.position.set(lerp(penX, 14.6, k), 0.12 + Math.sin(k*Math.PI)*1.2 + 0.6*k, lerp(0, 1.6, k));
+        ballMesh.position.set(lerp(penX, 14.6, k), 0.115 + Math.sin(k*Math.PI)*1.2 + 0.6*k, lerp(0, 1.6, k));
       }
       ballMesh.rotation.z -= 0.35;
     }
@@ -1758,6 +1901,11 @@ function updateScene3D(ep, t, revealForensics){
       }
     }
   }
+
+  // Keep ball shadow synced on turf
+  ballShadow.position.set(ballMesh.position.x, 0.011, ballMesh.position.z);
+  const shScale = Math.max(0.45, 1 - ballMesh.position.y * 0.25);
+  ballShadow.scale.setScalar(shScale);
 
   const db = document.getElementById("vpDelta");
   if(revealForensics && liveDeltaInfo){
@@ -1800,7 +1948,7 @@ function computeFixedCameraPose(camId, ep){
     };
   }
   return {
-    pos: new THREE.Vector3(fx - 0.6, 0.82, -5.8),
+    pos: new THREE.Vector3(fx - 0.6, 0.85, -5.8),
     look: new THREE.Vector3(fx + 0.1, Math.max(0.45, fy), fz),
     fov: 34
   };
@@ -1839,7 +1987,6 @@ function pickSmartResOptions(ep){
   const par = ep.params || {};
   let pool;
   if(t.startsWith("offside")){
-    // Always forces choice between Offside (Свободный удар) vs Play on / Goal!
     pool = ["Свободный удар", "Продолжить игру", "Гол засчитать", "Штрафной удар"];
   } else if(t.startsWith("tackle")){
     pool = par.inBox
@@ -2221,7 +2368,7 @@ function loop(ts){
 
   if(renderer && mode !== "home" && !document.getElementById("scr-stage").classList.contains("hidden")){
     const ep = curEp();
-    if(ep){
+    if(ep && mixamoReady){
       if(playing){
         const prev = prog;
         const rate = mode === "ar" ? 0.22 : (0.24 * spd);
