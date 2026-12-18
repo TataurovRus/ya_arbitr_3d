@@ -1,0 +1,150 @@
+name: Build Ya-Arbitr 3D Android (APK) & Web PWA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-3d-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: |
+            gradle-3d-${{ runner.os }}-
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install dependencies & bundle offline Three.js
+        run: |
+          npm install
+          cp node_modules/three/build/three.min.js www/three.min.js
+          mkdir -p assets
+          cp www/icon-512.png assets/icon.png
+
+      - name: Add Android platform & sync web assets
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Generate Android icons
+        run: npx capacitor-assets generate --android || true
+
+      - name: Configure Android version, SDK 35, Maven mirror and security flags
+        run: |
+          python3 - <<'PY'
+          import os, re
+
+          vfile = 'android/variables.gradle'
+          with open(vfile, 'r', encoding='utf-8') as f:
+              txt = f.read()
+          txt = re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', txt)
+          txt = re.sub(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 35', txt)
+          txt = re.sub(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 35', txt)
+          with open(vfile, 'w', encoding='utf-8') as f:
+              f.write(txt)
+
+          bfile = 'android/app/build.gradle'
+          with open(bfile, 'r', encoding='utf-8') as f:
+              btxt = f.read()
+          btxt = re.sub(r'versionCode\s+\d+', 'versionCode 1', btxt)
+          btxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.0.0"', btxt)
+          with open(bfile, 'w', encoding='utf-8') as f:
+              f.write(btxt)
+
+          mirror_snippet = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2" }\n        mavenCentral()'
+          for gfile in [
+              'android/build.gradle',
+              'android/settings.gradle',
+              'android/app/build.gradle',
+              'android/capacitor-cordova-android-plugins/build.gradle'
+          ]:
+              if os.path.exists(gfile):
+                  with open(gfile, 'r', encoding='utf-8') as f:
+                      gtxt = f.read()
+                  if 'mavenCentral()' in gtxt and 'maven-central.storage-download.googleapis.com' not in gtxt:
+                      gtxt = gtxt.replace('mavenCentral()', mirror_snippet)
+                      with open(gfile, 'w', encoding='utf-8') as f:
+                          f.write(gtxt)
+
+          mfile = 'android/app/src/main/AndroidManifest.xml'
+          with open(mfile, 'r', encoding='utf-8') as f:
+              mtxt = f.read()
+          if 'android:allowBackup=' in mtxt:
+              mtxt = re.sub(r'android:allowBackup="[^"]*"', 'android:allowBackup="false"', mtxt)
+          else:
+              mtxt = mtxt.replace('<application', '<application android:allowBackup="false"')
+          with open(mfile, 'w', encoding='utf-8') as f:
+              f.write(mtxt)
+          print("Android 3D configuration updated cleanly.")
+          PY
+
+      - name: Build Debug APK (for phone testing)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug || (sleep 15 && ./gradlew assembleDebug)
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ya-Arbitr-3D-Test-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+  deploy_pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js & bundle offline Three.js for Web PWA
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Copy Three.js into www/
+        run: |
+          npm install three@0.149.0 --no-save
+          cp node_modules/three/build/three.min.js www/three.min.js
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload www/ as Web PWA
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'www'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
