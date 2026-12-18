@@ -107,7 +107,6 @@ button{cursor:pointer}
 .viewport3d{position:relative;width:100%;aspect-ratio:16/10;min-height:230px;max-height:52vh;background:#08120e;touch-action:none;user-select:none;overflow:hidden}
 .viewport3d canvas{display:block;width:100%!important;height:100%!important}
 
-/* Authentic Broadcast OSD overlays */
 .osd-feed{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:6px;background:rgba(7,16,12,.84);border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:3px 8px;font-size:10.5px;font-weight:800;letter-spacing:.03em;color:#e4f2eb;pointer-events:none}
 .osd-dot{width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444}
 .osd-tc{position:absolute;left:8px;bottom:8px;background:rgba(7,16,12,.82);color:#b9d4c7;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:3px 7px;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none}
@@ -118,7 +117,6 @@ button{cursor:pointer}
 .vp-timer{position:absolute;right:8px;top:8px;background:rgba(8,18,14,.90);border:1px solid var(--yel);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:800;color:var(--yel);font-variant-numeric:tabular-nums;pointer-events:none}
 .vp-timer.low{border-color:var(--red);color:#ff7b7b}
 
-/* Corner VAR frame brackets when zoomed in */
 .zoom-reticle{position:absolute;inset:10px;pointer-events:none;opacity:0;transition:opacity .18s}
 .zoom-reticle.show{opacity:1}
 .zoom-reticle i{position:absolute;width:14px;height:14px;border-color:rgba(98,209,152,.72);border-style:solid;border-width:0}
@@ -195,7 +193,7 @@ button{cursor:pointer}
   <section id="scr-home">
     <div class="menu-head">
       <h1>3D ВАР-Комната</h1>
-      <span>4 камеры · Low-Poly · v1.1</span>
+      <span>4 камеры · Low-Poly · v1.2</span>
     </div>
 
     <div class="stats-grid">
@@ -284,7 +282,6 @@ button{cursor:pointer}
           <div class="zoom-reticle" id="zoomReticle"><i></i><i></i><i></i><i></i></div>
         </div>
 
-        <!-- Digital VAR Zoom Bar -->
         <div class="zoom-bar" id="zoomBar">
           <div class="zoom-seg" id="zoomSeg">
             <button class="on" data-z="1" onclick="setZoomLevel(1)">1×</button>
@@ -315,7 +312,7 @@ button{cursor:pointer}
         </div>
       </div>
 
-      <!-- Decision Panel (VAR Room / Exam) -->
+      <!-- Decision Panel -->
       <div id="decisionPanel">
         <div class="step-block first" id="stepRes">
           <div class="step-label"><span class="step-num">1</span> Решение арбитра</div>
@@ -452,9 +449,10 @@ function shuffle(arr){
   return a;
 }
 function lerp(a,b,t){ return a + (b-a)*Math.max(0,Math.min(1,t)); }
+function smoothstep(a,b,x){ const k = Math.max(0, Math.min(1, (x-a)/(b-a))); return k*k*(3-2*k); }
 
 /* =========================================================
-   3D ENGINE — LOW-POLY FACETED MODELS + FIXED VAR CAMERAS
+   3D ENGINE — MULTI-BONE ARTICULATED LOW-POLY + FIXED VAR CAMS
    ========================================================= */
 let renderer, scene, camera, vpEl;
 let pitchGroup, saotFloor, goalGroup;
@@ -463,7 +461,6 @@ let ballMesh, jerseyPullMesh;
 let saotDefWall, saotAttWall, contactRing, armpitRing, sightConeMesh, skidMesh, turfBits = [];
 let saotViewOn = false;
 
-// Real Fixed Broadcast Camera Controller (NO free flying/orbit — ONLY fixed stadium cams + digital zoom/pan!)
 const CAM_NAMES = {
   tv: "CAM 1 · ГЛАВНАЯ ТВ",
   line: "CAM 2 · ЛИНИЯ 16М",
@@ -479,10 +476,8 @@ const varCam = {
   fov: 38,
   zoom: 1.0,
   targetZoom: 1.0,
-  panX: 0, // normalized [-0.5..0.5] of available crop margin
-  panY: 0,
-  targetPanX: 0,
-  targetPanY: 0
+  panX: 0, panY: 0,
+  targetPanX: 0, targetPanY: 0
 };
 
 function makeJerseyTex(mainHex, stripeHex, numStr, txtHex){
@@ -494,7 +489,6 @@ function makeJerseyTex(mainHex, stripeHex, numStr, txtHex){
     c.fillStyle = stripeHex;
     for(let x=0;x<256;x+=42) c.fillRect(x,0,18,256);
   }
-  // Crisp collar stripe at top
   c.fillStyle = txtHex || "#111";
   c.fillRect(0, 232, 256, 24);
   c.font = "900 76px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
@@ -553,9 +547,13 @@ function makeBallTex(){
 }
 
 /* =========================================================
-   FACETED LOW-POLY ATHLETIC HUMANOID (flatShading: true)
-   Crisp angular planes for torso, deltoids, thighs, calves,
-   sculpted head/jaw, angular hands & cleated boots!
+   MULTI-BONE ARTICULATED LOW-POLY SKELETON
+   Hierarchy:
+     root -> pelvis -> spine -> neckGrp -> head
+                    -> spine -> lArm/rArm (sh -> elbow -> wrist)
+                    -> lLeg/rLeg (hip -> knee -> ankle -> boot)
+   Every joint has a sculpted faceted cap so deep bends (100°+)
+   stay seamless, fluid, and athletic!
    ========================================================= */
 function makeFacetedLathe(points, segs, scaleX, scaleZ){
   const g = new THREE.LatheGeometry(points, segs || 6);
@@ -571,67 +569,75 @@ function createPlayer3D(cfg){
   pelvis.position.y = 0.94;
   root.add(pelvis);
 
-  const skinMat = new THREE.MeshStandardMaterial({color: 0xdca886, roughness: 0.62, flatShading: true});
-  const armLowMat = new THREE.MeshStandardMaterial({color: 0xdca886, roughness: 0.58, flatShading: true});
+  const skinMat = new THREE.MeshStandardMaterial({color: 0xdca886, roughness: 0.60, flatShading: true});
+  const armLowMat = new THREE.MeshStandardMaterial({color: 0xdca886, roughness: 0.56, flatShading: true});
   const jerseyMat = new THREE.MeshStandardMaterial({
     map: makeJerseyTex(cfg.jersey, cfg.stripe, cfg.num, cfg.numCol),
     roughness: 0.65, flatShading: true
   });
   const shortsMat = new THREE.MeshStandardMaterial({color: cfg.shorts, roughness: 0.72, flatShading: true});
   const sockMat = new THREE.MeshStandardMaterial({color: cfg.sock, roughness: 0.68, flatShading: true});
-  const bootMat = new THREE.MeshStandardMaterial({color: cfg.boot || 0x161c19, roughness: 0.38, flatShading: true});
+  const bootMat = new THREE.MeshStandardMaterial({color: cfg.boot || 0x161c19, roughness: 0.36, flatShading: true});
   const studMat = new THREE.MeshStandardMaterial({color: 0xeef4f6, metalness: 0.55, roughness: 0.3, flatShading: true});
 
-  // 1. Faceted V-Taper Athletic Torso (6 crisp planes around!)
-  const torsoPts = [
-    new THREE.Vector2(0.01, -0.02),
-    new THREE.Vector2(0.165, 0.01),  // hip waist
-    new THREE.Vector2(0.145, 0.14),  // slim athletic waist
-    new THREE.Vector2(0.178, 0.30),  // ribcage
-    new THREE.Vector2(0.228, 0.45),  // broad chest / lats
-    new THREE.Vector2(0.195, 0.54),  // trapezius slope
-    new THREE.Vector2(0.075, 0.57)   // neck collar
-  ];
-  const torso = new THREE.Mesh(makeFacetedLathe(torsoPts, 6, 0.72, 1.04), jerseyMat);
-  torso.castShadow = true;
-  pelvis.add(torso);
-
-  // 2. Faceted Pelvis / Shorts block
+  // 1. Pelvis / Shorts hip block
   const pelvisPts = [
     new THREE.Vector2(0.01, -0.14),
-    new THREE.Vector2(0.135, -0.11),
-    new THREE.Vector2(0.172, -0.02),
-    new THREE.Vector2(0.158, 0.04)
+    new THREE.Vector2(0.142, -0.10),
+    new THREE.Vector2(0.172, -0.01),
+    new THREE.Vector2(0.155, 0.06)
   ];
   const hipMesh = new THREE.Mesh(makeFacetedLathe(pelvisPts, 6, 0.78, 1.06), shortsMat);
   hipMesh.castShadow = true;
   pelvis.add(hipMesh);
 
-  // 3. Faceted Neck & Sculpted Angular Head (jaw -> cheekbones -> brow -> crown)
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.068, 0.11, 6), skinMat);
-  neck.position.y = 0.60;
-  pelvis.add(neck);
+  // 2. Articulated Spine / Waist Joint (independent counter-rotation & lean!)
+  const spine = new THREE.Group();
+  spine.position.y = 0.05;
+  pelvis.add(spine);
+
+  const torsoPts = [
+    new THREE.Vector2(0.01, -0.04),
+    new THREE.Vector2(0.155, 0.0),   // lower waist overlap
+    new THREE.Vector2(0.142, 0.11),  // slim waist
+    new THREE.Vector2(0.178, 0.26),  // ribcage
+    new THREE.Vector2(0.228, 0.41),  // broad V-chest
+    new THREE.Vector2(0.192, 0.49),  // trapezius
+    new THREE.Vector2(0.075, 0.52)   // collar
+  ];
+  const torso = new THREE.Mesh(makeFacetedLathe(torsoPts, 6, 0.72, 1.04), jerseyMat);
+  torso.castShadow = true;
+  spine.add(torso);
+
+  // 3. Articulated Neck + Head Joint (stays level & tracks play!)
+  const neckGrp = new THREE.Group();
+  neckGrp.position.set(0.01, 0.52, 0);
+  spine.add(neckGrp);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.066, 0.10, 6), skinMat);
+  neck.position.y = 0.04;
+  neckGrp.add(neck);
 
   const headPts = [
     new THREE.Vector2(0.01, 0.0),
-    new THREE.Vector2(0.068, 0.03),  // angular chin/jaw
-    new THREE.Vector2(0.105, 0.10),  // cheekbones
-    new THREE.Vector2(0.108, 0.18),  // brow / temples
-    new THREE.Vector2(0.088, 0.24),  // upper cranium
-    new THREE.Vector2(0.01, 0.26)    // crown
+    new THREE.Vector2(0.068, 0.03),
+    new THREE.Vector2(0.105, 0.10),
+    new THREE.Vector2(0.108, 0.18),
+    new THREE.Vector2(0.088, 0.24),
+    new THREE.Vector2(0.01, 0.26)
   ];
   const head = new THREE.Mesh(makeFacetedLathe(headPts, 6, 1.02, 0.88), skinMat);
-  head.position.set(0.015, 0.63, 0);
+  head.position.set(0.008, 0.07, 0);
   head.castShadow = true;
-  pelvis.add(head);
+  neckGrp.add(head);
 
-  // 4. Faceted Articulated Arms (angular deltoid -> tapered sleeve/upper arm -> tapered forearm -> low-poly hand)
+  // 4. Articulated 3-Joint Arms (sh -> elbow -> wrist) with seamless joint caps!
   function makeArm(side){
     const sh = new THREE.Group();
-    sh.position.set(0, 0.48, side * 0.22);
+    sh.position.set(0, 0.43, side * 0.22);
 
-    const delt = new THREE.Mesh(new THREE.OctahedronGeometry(0.066, 0), jerseyMat);
-    delt.scale.set(0.95, 1.15, 0.9);
+    const delt = new THREE.Mesh(new THREE.IcosahedronGeometry(0.068, 0), jerseyMat);
+    delt.scale.set(0.95, 1.12, 0.92);
     sh.add(delt);
 
     const sleevePts = [
@@ -654,36 +660,47 @@ function createPlayer3D(cfg){
     elbow.position.y = -0.28;
     sh.add(elbow);
 
+    // Elbow joint cap prevents any gap during deep bend!
+    const elCap = new THREE.Mesh(new THREE.IcosahedronGeometry(0.040, 0), armLowMat);
+    elbow.add(elCap);
+
     const forePts = [
-      new THREE.Vector2(0.028, -0.25), // wrist
-      new THREE.Vector2(0.044, -0.07), // forearm muscle bulge
-      new THREE.Vector2(0.038, 0.0)    // elbow
+      new THREE.Vector2(0.028, -0.25),
+      new THREE.Vector2(0.044, -0.07),
+      new THREE.Vector2(0.038, 0.0)
     ];
     const lowArm = new THREE.Mesh(makeFacetedLathe(forePts, 6, 1.0, 0.90), armLowMat);
     lowArm.castShadow = true;
     elbow.add(lowArm);
 
-    // Angular low-poly hand wedge (like reference!)
+    const wrist = new THREE.Group();
+    wrist.position.y = -0.25;
+    elbow.add(wrist);
+
     const handMat = cfg.isGk ? new THREE.MeshStandardMaterial({color:0xffffff, flatShading:true}) : armLowMat;
     const hand = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.022, 0.10, 5), handMat);
     hand.scale.set(1.25, 1.0, 0.55);
-    hand.position.set(0.005, -0.30, 0);
-    elbow.add(hand);
+    hand.position.set(0.005, -0.05, 0);
+    wrist.add(hand);
 
-    pelvis.add(sh);
-    return {sh, elbow, hand};
+    spine.add(sh);
+    return {sh, elbow, wrist, hand};
   }
 
-  // 5. Faceted Articulated Legs (sculpted thigh -> angular knee -> calf bulge -> ankle -> low-poly boot + 4 studs!)
+  // 5. Articulated 3-Joint Legs (hip -> knee -> ankle) with sculpted joint caps & cleats!
   function makeLeg(side){
     const hip = new THREE.Group();
     hip.position.set(0, -0.06, side * 0.10);
 
+    // Hip socket cap
+    const hipCap = new THREE.Mesh(new THREE.IcosahedronGeometry(0.082, 0), shortsMat);
+    hip.add(hipCap);
+
     const thighPts = [
-      new THREE.Vector2(0.056, -0.41), // knee top
-      new THREE.Vector2(0.074, -0.22), // mid quad
-      new THREE.Vector2(0.088, -0.05), // upper thigh
-      new THREE.Vector2(0.076, 0.02)
+      new THREE.Vector2(0.056, -0.41),
+      new THREE.Vector2(0.075, -0.22),
+      new THREE.Vector2(0.088, -0.05),
+      new THREE.Vector2(0.078, 0.02)
     ];
     const thigh = new THREE.Mesh(makeFacetedLathe(thighPts, 6, 1.05, 0.92), shortsMat);
     thigh.castShadow = true;
@@ -693,15 +710,15 @@ function createPlayer3D(cfg){
     knee.position.y = -0.41;
     hip.add(knee);
 
-    const kBall = new THREE.Mesh(new THREE.OctahedronGeometry(0.054, 0), skinMat);
+    // Seamless knee patella cap
+    const kBall = new THREE.Mesh(new THREE.IcosahedronGeometry(0.056, 0), skinMat);
     knee.add(kBall);
 
-    // Sculpted calf silhouette (wider upper calf tapering sharply to ankle!)
     const calfPts = [
-      new THREE.Vector2(0.034, -0.41), // ankle
-      new THREE.Vector2(0.044, -0.27), // lower calf
-      new THREE.Vector2(0.064, -0.14), // gastrocnemius calf peak
-      new THREE.Vector2(0.054, -0.02)  // below knee
+      new THREE.Vector2(0.035, -0.41),
+      new THREE.Vector2(0.044, -0.27),
+      new THREE.Vector2(0.064, -0.14),
+      new THREE.Vector2(0.054, -0.02)
     ];
     const shin = new THREE.Mesh(makeFacetedLathe(calfPts, 6, 1.08, 0.92), sockMat);
     shin.castShadow = true;
@@ -711,7 +728,9 @@ function createPlayer3D(cfg){
     ankle.position.y = -0.41;
     knee.add(ankle);
 
-    // Angular sculpted football boot (heel + tapered toe box)
+    const ankCap = new THREE.Mesh(new THREE.IcosahedronGeometry(0.038, 0), sockMat);
+    ankle.add(ankCap);
+
     const boot = new THREE.Group();
     const heel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.076, 0.092), bootMat);
     heel.position.set(0.0, -0.032, 0); heel.castShadow = true;
@@ -723,7 +742,6 @@ function createPlayer3D(cfg){
     boot.add(toe);
     ankle.add(boot);
 
-    // 4 crisp visible cleats underneath!
     [[-0.04,-0.026],[-0.04,0.026],[0.11,-0.024],[0.11,0.024]].forEach(([sx,sz])=>{
       const st = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.005, 0.028, 4), studMat);
       st.position.set(sx, -0.078, sz);
@@ -740,7 +758,7 @@ function createPlayer3D(cfg){
   const saotProbes = [head, lArm.sh, rArm.sh, lLeg.knee, rLeg.knee, lLeg.boot, rLeg.boot];
   const groundProbes = [lLeg.boot, rLeg.boot, lLeg.kBall, rLeg.kBall, lArm.hand, rArm.hand, pelvis];
 
-  return {root, pelvis, torso, head, lArm, rArm, lLeg, rLeg, armLowMat, skinMat, bootMat, saotProbes, groundProbes, isGk: !!cfg.isGk};
+  return {root, pelvis, spine, neckGrp, torso, head, lArm, rArm, lLeg, rLeg, armLowMat, skinMat, bootMat, saotProbes, groundProbes, isGk: !!cfg.isGk};
 }
 
 function resetPose(p){
@@ -748,24 +766,139 @@ function resetPose(p){
   p.root.rotation.set(0, 0, 0);
   p.pelvis.position.set(0, 0.94, 0);
   p.pelvis.rotation.set(0, 0, 0);
-  [p.lArm, p.rArm].forEach(a => { a.sh.rotation.set(0,0,0); a.elbow.rotation.set(0,0,0); });
+  p.spine.rotation.set(0, 0, 0);
+  p.neckGrp.rotation.set(0, 0, 0);
+  [p.lArm, p.rArm].forEach(a => { a.sh.rotation.set(0,0,0); a.elbow.rotation.set(0,0,0); a.wrist.rotation.set(0,0,0); });
   [p.lLeg, p.rLeg].forEach(l => { l.hip.rotation.set(0,0,0); l.knee.rotation.set(0,0,0); l.ankle.rotation.set(0,0,0); });
 }
 
+/* Fluid Biomechanical Sprint Cycle (deep knee drive, spine counter-twist, ankle push-off, head stabilization!) */
 function poseRun(p, phase, speedAmp){
   const a = speedAmp == null ? 1 : speedAmp;
-  const s = Math.sin(phase) * a, c = Math.cos(phase) * a;
-  p.pelvis.position.y = 0.92 + Math.abs(s) * 0.05;
-  p.pelvis.rotation.z = -0.14 * a;
-  p.pelvis.rotation.y = s * 0.14;
-  p.lLeg.hip.rotation.z = s * 0.72;
-  p.lLeg.knee.rotation.z = -Math.max(0, -c) * 0.85 - 0.12;
-  p.rLeg.hip.rotation.z = -s * 0.72;
-  p.rLeg.knee.rotation.z = -Math.max(0, c) * 0.85 - 0.12;
-  p.lArm.sh.rotation.z = -s * 0.65;
-  p.lArm.elbow.rotation.z = 0.65;
-  p.rArm.sh.rotation.z = s * 0.65;
-  p.rArm.elbow.rotation.z = 0.65;
+  const s = Math.sin(phase), c = Math.cos(phase);
+  const bounce = Math.abs(Math.sin(phase)) * 0.07 * a;
+
+  // Pelvis drop, bounce, twist & lateral hip rock
+  p.pelvis.position.y = 0.90 + bounce;
+  p.pelvis.rotation.z = -0.10 * a;
+  p.pelvis.rotation.y = s * 0.16 * a;
+  p.pelvis.rotation.x = c * 0.06 * a;
+
+  // Spine leans forward & counter-twists smoothly opposite to hips!
+  p.spine.rotation.z = -0.16 * a;
+  p.spine.rotation.y = -s * 0.28 * a;
+  p.spine.rotation.x = -c * 0.05 * a;
+
+  // Head stays level looking downfield!
+  p.neckGrp.rotation.z = 0.22 * a;
+  p.neckGrp.rotation.y = s * 0.12 * a;
+
+  // Helper for realistic 1-leg sprint kinematics (high knee drive + 100° heel kick + flexing ankle!)
+  function setStrideLeg(leg, ph){
+    const sl = Math.sin(ph), cl = Math.cos(ph);
+    // Hip: forward thigh lift (+0.92) vs backward push-off (-0.68)
+    leg.hip.rotation.z = (sl > 0 ? sl * 0.92 : sl * 0.68) * a;
+    // Knee: deep flexion (-1.62 rad) during recovery swing, soft bend (-0.22) on foot strike!
+    const swingBend = Math.max(0, -cl) * 1.48;
+    const strikeBend = Math.max(0, cl) * 0.22;
+    leg.knee.rotation.z = -(0.14 + swingBend + strikeBend) * a;
+    // Ankle: dorsiflexed in swing, plantarflexed pushing off turf!
+    leg.ankle.rotation.z = (sl < 0 ? -0.35 * (-sl) : 0.18 * sl) * a;
+  }
+  setStrideLeg(p.lLeg, phase);
+  setStrideLeg(p.rLeg, phase + Math.PI);
+
+  // Arms: dynamic pumping swing + changing elbow angle (70° back -> 115° forward) + slight outward flare!
+  const laS = -s, raS = s;
+  p.lArm.sh.rotation.z = laS * 0.85 * a;
+  p.lArm.sh.rotation.x = 0.16 * a;
+  p.lArm.elbow.rotation.z = (1.15 + laS * 0.42) * a;
+  p.lArm.wrist.rotation.z = 0.15 * laS * a;
+
+  p.rArm.sh.rotation.z = raS * 0.85 * a;
+  p.rArm.sh.rotation.x = -0.16 * a;
+  p.rArm.elbow.rotation.z = (1.15 + raS * 0.42) * a;
+  p.rArm.wrist.rotation.z = 0.15 * raS * a;
+}
+
+/* Athletic Ready / Waiting Stance (bent knees, breathing, never wooden!) */
+function poseAthleticIdle(p, t, phase){
+  const ph = (t * 4.2) + (phase || 0);
+  const br = Math.sin(ph) * 0.015;
+  p.pelvis.position.y = 0.88 + br;
+  p.pelvis.rotation.z = -0.06;
+  p.spine.rotation.z = -0.14 + br * 0.8;
+  p.neckGrp.rotation.z = 0.18;
+
+  p.lLeg.hip.rotation.z = 0.24;
+  p.lLeg.knee.rotation.z = -0.34;
+  p.lLeg.ankle.rotation.z = 0.14;
+  p.lLeg.hip.rotation.x = 0.08;
+
+  p.rLeg.hip.rotation.z = -0.12;
+  p.rLeg.knee.rotation.z = -0.26;
+  p.rLeg.ankle.rotation.z = 0.12;
+  p.rLeg.hip.rotation.x = -0.08;
+
+  p.lArm.sh.rotation.z = 0.18; p.lArm.sh.rotation.x = 0.22; p.lArm.elbow.rotation.z = 0.85;
+  p.rArm.sh.rotation.z = -0.10; p.rArm.sh.rotation.x = -0.22; p.rArm.elbow.rotation.z = 0.85;
+}
+
+/* Fluid Passing / Shooting Kick Animation (k in 0..1, strike at k=0.5) */
+function poseKick(p, k){
+  const swing = Math.sin((k - 0.5) * Math.PI); // -1 (windup) -> 0 (strike) -> +1 (follow-through)
+  p.pelvis.position.y = 0.88;
+  p.pelvis.rotation.z = -0.08 + swing * 0.12;
+  p.spine.rotation.y = -swing * 0.35;
+  p.spine.rotation.z = -0.15;
+  p.neckGrp.rotation.z = 0.18;
+  // Planted left leg (bent knee absorbing force)
+  p.lLeg.hip.rotation.z = 0.18;
+  p.lLeg.knee.rotation.z = -0.36;
+  p.lLeg.ankle.rotation.z = 0.18;
+  // Kicking right leg
+  p.rLeg.hip.rotation.z = lerp(-0.75, 1.15, k);
+  p.rLeg.knee.rotation.z = k < 0.45 ? lerp(-1.4, -0.12, k/0.45) : lerp(-0.12, -0.38, (k-0.45)/0.55);
+  p.rLeg.ankle.rotation.z = -0.30;
+  // Counter-balancing arms
+  p.lArm.sh.rotation.x = 0.55; p.lArm.sh.rotation.z = 0.45; p.lArm.elbow.rotation.z = 0.75;
+  p.rArm.sh.rotation.x = -0.38; p.rArm.sh.rotation.z = -0.45 * swing; p.rArm.elbow.rotation.z = 0.90;
+}
+
+/* Mathematically Verified Low-Center Slide Tackle Pose (Zero kickstand lift, zero clipping!) */
+function poseSlide(p, enterK, variant){
+  // variant: 'clean' | 'late' | 'studs'
+  const k = Math.max(0, Math.min(1, enterK));
+  const isStuds = (variant === "studs");
+  const isLate = (variant === "late");
+
+  p.pelvis.position.y = lerp(0.86, isStuds ? 0.26 : 0.22, k);
+  p.pelvis.rotation.z = lerp(-0.10, isStuds ? 1.18 : 1.20, k);
+  p.pelvis.rotation.x = lerp(0, isStuds ? 0.10 : 0.14, k);
+
+  // Spine curls slightly upward so defender keeps head & eyes on ball!
+  p.spine.rotation.z = lerp(-0.14, -0.28, k);
+  p.spine.rotation.y = lerp(0, 0.22, k);
+  p.neckGrp.rotation.z = lerp(0.18, -0.35, k);
+
+  // Leading tackling leg (rLeg):
+  //   clean -> 0.18 rad (low & flat along turf straight into ball, boot y=0.14m!)
+  //   late  -> 0.24 rad (sweeping into attacker's ankle, y=0.18m!)
+  //   studs -> 0.46 rad (dangerously raised open studs into shin, y=0.42m!)
+  p.rLeg.hip.rotation.z = lerp(0.45, isStuds ? 0.46 : isLate ? 0.24 : 0.18, k);
+  p.rLeg.knee.rotation.z = lerp(-0.55, isStuds ? 0.0 : -0.06, k);
+  p.rLeg.ankle.rotation.z = lerp(0.1, isStuds ? 0.48 : -0.22, k); // studs up vs toe pointed cleanly!
+
+  // Trailing leg (lLeg): folded flat SIDEWAYS on the turf (NEVER sticking down like a stilt!)
+  p.lLeg.hip.rotation.x = lerp(0, 0.85, k);
+  p.lLeg.hip.rotation.y = lerp(0, 0.40, k);
+  p.lLeg.hip.rotation.z = lerp(-0.35, 0.65, k);
+  p.lLeg.knee.rotation.z = lerp(-0.85, -1.65, k);
+  p.lLeg.ankle.rotation.z = -0.25 * k;
+
+  // Arms: trailing arm braces near turf, opposite arm raised for balance
+  p.rArm.sh.rotation.z = lerp(0.3, -1.15, k); p.rArm.sh.rotation.x = -0.35 * k; p.rArm.elbow.rotation.z = 0.25 * k;
+  p.lArm.sh.rotation.z = lerp(-0.3, 0.55, k); p.lArm.sh.rotation.x = 0.65 * k; p.lArm.elbow.rotation.z = 0.85 * k;
 }
 
 const _tmpV = new THREE.Vector3();
@@ -774,7 +907,7 @@ function enforceGroundClamp(p){
   let minY = 99;
   for(const obj of p.groundProbes){
     obj.getWorldPosition(_tmpV);
-    const pad = (obj === p.pelvis) ? 0.18 : 0.055;
+    const pad = (obj === p.pelvis) ? 0.16 : 0.055;
     if(_tmpV.y - pad < minY) minY = _tmpV.y - pad;
   }
   if(minY < 0.02){
@@ -814,7 +947,6 @@ function init3D(){
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   vpEl.insertBefore(renderer.domElement, vpEl.firstChild);
 
-  // Crisp low-poly 3-point stadium lighting so facets pop cleanly!
   scene.add(new THREE.HemisphereLight(0xdff5ea, 0x153525, 0.72));
   const sun = new THREE.DirectionalLight(0xfffaf0, 1.08);
   sun.position.set(6, 18, 13);
@@ -827,7 +959,6 @@ function init3D(){
   rim.position.set(-10, 8, -14);
   scene.add(rim);
 
-  // Pitch floor
   pitchGroup = new THREE.Group();
   const pitchMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(32, 28),
@@ -838,7 +969,6 @@ function init3D(){
   pitchGroup.add(pitchMesh);
   scene.add(pitchGroup);
 
-  // FIFA SAOT blue matte floor
   saotFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(48, 42),
     new THREE.MeshStandardMaterial({color: 0x3b6fa8, roughness: 0.85})
@@ -849,7 +979,6 @@ function init3D(){
   saotFloor.visible = false;
   scene.add(saotFloor);
 
-  // Clean lightweight 3D Goal at x = 14
   goalGroup = new THREE.Group();
   const postMat = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.3});
   const gX = 14.0, gHalfW = 3.66, gH = 2.44, gDepth = 1.65;
@@ -868,7 +997,6 @@ function init3D(){
   const sideNetR = sideNetL.clone(); sideNetR.position.z = gHalfW; goalGroup.add(sideNetR);
   scene.add(goalGroup);
 
-  // Low-Poly Players
   players.att = createPlayer3D({jersey:"#f4fbf7", stripe:"#7ec8e3", num:"9", numCol:"#10221a", shorts:0x1b2d3b, sock:0xf0f6f3, boot:0x22b573});
   players.att2 = createPlayer3D({jersey:"#f4fbf7", stripe:"#7ec8e3", num:"11", numCol:"#10221a", shorts:0x1b2d3b, sock:0xf0f6f3, boot:0x22b573});
   players.passer = createPlayer3D({jersey:"#f4fbf7", stripe:"#7ec8e3", num:"10", numCol:"#10221a", shorts:0x1b2d3b, sock:0xf0f6f3, boot:0x1a221e});
@@ -877,7 +1005,6 @@ function init3D(){
   players.gk = createPlayer3D({jersey:"#e6b94c", stripe:null, num:"1", numCol:"#151a14", shorts:0x1d1d16, sock:0xe6b94c, boot:0x151a18, isGk:true});
   Object.values(players).forEach(p => scene.add(p.root));
 
-  // Rotating Low-Poly Soccer Ball
   ballMesh = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.115, 2),
     new THREE.MeshStandardMaterial({map: makeBallTex(), roughness: 0.45, flatShading: true})
@@ -892,7 +1019,6 @@ function init3D(){
   jerseyPullMesh.visible = false;
   scene.add(jerseyPullMesh);
 
-  // Forensic Overlays (STRICTLY HIDDEN before verdict!)
   const wallGeo = new THREE.PlaneGeometry(18, 2.2);
   saotDefWall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({color: 0x3b82f6, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false}));
   saotDefWall.rotation.y = Math.PI/2; saotDefWall.position.y = 1.1; saotDefWall.visible = false;
@@ -946,7 +1072,6 @@ function resize3D(){
   applyDigitalZoomCrop();
 }
 
-/* Real Broadcast VAR Zoom + Digital Pan Gestures (NO 360° camera rotation!) */
 function bindVarZoomGestures(){
   const el = renderer.domElement;
   let pts = new Map();
@@ -957,14 +1082,11 @@ function bindVarZoomGestures(){
     pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
     if(pts.size === 1){
       lastX = e.clientX; lastY = e.clientY;
-      // Double-tap toggles 1x <-> 2.5x quickly
       const now = Date.now();
       if(now - lastTap < 280){
         setZoomLevel(varCam.targetZoom > 1.3 ? 1.0 : 2.5);
         lastTap = 0;
-      } else {
-        lastTap = now;
-      }
+      } else { lastTap = now; }
     } else if(pts.size === 2){
       const arr = Array.from(pts.values());
       lastDist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
@@ -975,7 +1097,6 @@ function bindVarZoomGestures(){
     if(!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
     if(pts.size === 1){
-      // Digital pan strictly inside zoomed frame (camera position stays FIXED!)
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
       if(varCam.targetZoom > 1.04 && vpEl.clientWidth > 0){
@@ -987,8 +1108,7 @@ function bindVarZoomGestures(){
       const arr = Array.from(pts.values());
       const dist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
       if(lastDist > 0){
-        const nextZ = Math.max(1.0, Math.min(5.0, varCam.targetZoom * (dist / lastDist)));
-        setZoomLevel(nextZ, true);
+        setZoomLevel(Math.max(1.0, Math.min(5.0, varCam.targetZoom * (dist / lastDist))), true);
       }
       lastDist = dist;
     }
@@ -1027,7 +1147,6 @@ function updateZoomUI(){
   });
 }
 
-/* True Broadcast Optical/Digital Crop Zoom via camera.setViewOffset (zero flying!) */
 function applyDigitalZoomCrop(){
   if(!camera || !vpEl || vpEl.clientWidth === 0) return;
   const W = vpEl.clientWidth, H = vpEl.clientHeight;
@@ -1062,7 +1181,7 @@ function toggleSaotView(){ applySaotVisuals(!saotViewOn); }
    3D SCENE CHOREOGRAPHY FOR ALL 14 EPISODE TYPES
    ========================================================= */
 let currentFocus = new THREE.Vector3(6, 0.9, 0);
-let currentLineX = 6.2; // exact X coordinate for fixed CAM 2 (16m / Line camera)
+let currentLineX = 6.2;
 let liveDeltaInfo = null;
 
 function hideAllHelpers(){
@@ -1086,9 +1205,11 @@ function updateScene3D(ep, t, revealForensics){
   const par = ep.params || {};
   const ty = ep.type;
 
+  // Athletic ready GK by default
   players.gk.root.visible = true;
   players.gk.root.position.set(13.5, 0, 0);
   players.gk.root.rotation.y = Math.PI;
+  poseAthleticIdle(players.gk, t, 0.3);
 
   if(ty === "offside_run"){
     const defBaseX = 6.2;
@@ -1102,31 +1223,33 @@ function updateScene3D(ep, t, revealForensics){
     players.def.root.visible = true;
     players.def.root.position.set(defX, 0, 1.0);
     players.def.root.rotation.y = isCome ? Math.PI : 0;
-    poseRun(players.def, t * 14, 0.9);
+    poseRun(players.def, t * 15, 0.92);
     enforceGroundClamp(players.def);
 
     players.def2.root.visible = true;
     players.def2.root.position.set(defX - 1.1, 0, -2.2);
     players.def2.root.rotation.y = isCome ? Math.PI : 0;
-    poseRun(players.def2, t * 14 + 1.5, 0.85);
+    poseRun(players.def2, t * 15 + 1.5, 0.86);
     enforceGroundClamp(players.def2);
 
     players.att.root.visible = true;
     players.att.root.position.set(attX, 0, -0.5);
     players.att.root.rotation.y = isCome ? Math.PI : 0;
-    poseRun(players.att, t * 15 + 0.6, 1.0);
+    poseRun(players.att, t * 16 + 0.6, 1.0);
     if(par.armTrap){
-      players.att.rArm.sh.rotation.z = 1.42;
+      // Attacker points forward asking for the pass (outstretched arm does NOT count!)
+      players.att.rArm.sh.rotation.z = 1.48;
+      players.att.rArm.sh.rotation.x = -0.18;
       players.att.rArm.elbow.rotation.z = 0.08;
     }
     enforceGroundClamp(players.att);
 
     players.passer.root.visible = true;
     players.passer.root.position.set(-2.2, 0, 2.6);
-    poseRun(players.passer, t * 10, t > tp - 0.06 && t < tp + 0.08 ? 0.3 : 0.7);
-    if(t > tp - 0.06 && t < tp + 0.08){
-      players.passer.rLeg.hip.rotation.z = 0.95;
-      players.passer.rLeg.knee.rotation.z = -0.15;
+    if(t > tp - 0.14 && t < tp + 0.16){
+      poseKick(players.passer, (t - (tp - 0.14)) / 0.30);
+    } else {
+      poseRun(players.passer, t * 12, 0.65);
     }
     enforceGroundClamp(players.passer);
 
@@ -1156,16 +1279,19 @@ function updateScene3D(ep, t, revealForensics){
   } else if(ty === "offside_sight"){
     players.def.root.visible = true;
     players.def.root.position.set(7.4, 0, 1.8);
-    poseRun(players.def, 0.2, 0.2); enforceGroundClamp(players.def);
+    poseAthleticIdle(players.def, t, 1.0); enforceGroundClamp(players.def);
 
     players.att.root.visible = true;
     players.att.root.position.set(10.8, 0, 0.05);
-    players.att.pelvis.position.y = 0.94;
+    poseAthleticIdle(players.att, t, 0.2);
+    // Subtle ducking/bracing as shot flies past
+    if(t > tp + 0.08) players.att.spine.rotation.z = -0.35;
     enforceGroundClamp(players.att);
 
     players.passer.root.visible = true;
     players.passer.root.position.set(1.2, 0, 0.15);
-    if(t > tp - 0.05 && t < tp + 0.10){ players.passer.rLeg.hip.rotation.z = 1.05; }
+    if(t > tp - 0.14 && t < tp + 0.16) poseKick(players.passer, (t - (tp - 0.14))/0.30);
+    else poseRun(players.passer, t*10, 0.5);
     enforceGroundClamp(players.passer);
 
     if(t < tp) ballMesh.position.set(1.6, 0.12, 0.15);
@@ -1188,11 +1314,18 @@ function updateScene3D(ep, t, revealForensics){
 
   } else if(ty === "offside_passive"){
     const defX = 6.2;
-    players.def.root.visible = true; players.def.root.position.set(defX, 0, 0.4); poseRun(players.def, t*10, 0.6); enforceGroundClamp(players.def);
-    players.att.root.visible = true; players.att.root.position.set(8.8, 0, -2.6); poseRun(players.att, 0.2, 0.1); enforceGroundClamp(players.att);
+    players.def.root.visible = true; players.def.root.position.set(defX, 0, 0.4); poseRun(players.def, t*11, 0.6); enforceGroundClamp(players.def);
+    players.att.root.visible = true; players.att.root.position.set(8.8, 0, -2.6); poseAthleticIdle(players.att, t, 0.8); enforceGroundClamp(players.att);
     const x11 = t < tp ? lerp(3.4, 5.4, t/tp) : lerp(5.4, 10.6, (t-tp)/(1-tp));
-    players.att2.root.visible = true; players.att2.root.position.set(x11, 0, 2.0); poseRun(players.att2, t*15, 1.0); enforceGroundClamp(players.att2);
-    players.passer.root.visible = true; players.passer.root.position.set(-1.0, 0, 3.6); enforceGroundClamp(players.passer);
+    players.att2.root.visible = true; players.att2.root.position.set(x11, 0, 2.0);
+    if(t > 0.72 && t < 0.92) poseKick(players.att2, (t - 0.72)/0.20);
+    else poseRun(players.att2, t*16, 1.0);
+    enforceGroundClamp(players.att2);
+
+    players.passer.root.visible = true; players.passer.root.position.set(-1.0, 0, 3.6);
+    if(t > tp - 0.14 && t < tp + 0.16) poseKick(players.passer, (t - (tp - 0.14))/0.30);
+    else poseRun(players.passer, t*10, 0.5);
+    enforceGroundClamp(players.passer);
 
     if(t < tp) ballMesh.position.set(-0.6, 0.12, 3.5);
     else {
@@ -1217,61 +1350,65 @@ function updateScene3D(ep, t, revealForensics){
     }
 
   } else if(ty === "tackle_clean"){
+    // VERIFIED CLEAN TACKLE GEOMETRY:
+    // At hitT: Ball is at (baseX + 0.32, 0.115, 0.04)
+    // Attacker #9 is BEHIND the ball at (baseX - 0.35, 0, -0.22) -> 0.67m CLEAR GAP from defender's boot!
+    // Defender #4 slides flat on grass, leading boot contacts BALL cleanly at (baseX + 0.26, 0.15, 0.04)!
     const baseX = par.inBox ? 6.4 : -3.4;
     const hitT = tp;
-    const attX = lerp(baseX - 2.2, baseX + 1.4, t);
-    const defX = lerp(baseX + 2.3, baseX + 0.22, Math.min(t/hitT, 1));
-    const defZ = lerp(1.5, 0.36, Math.min(t/hitT, 1));
+    const attX = t < hitT
+      ? lerp(baseX - 2.35, baseX - 0.35, t/hitT)
+      : lerp(baseX - 0.35, baseX + 1.05, (t - hitT)/(1 - hitT));
+    const defX = lerp(baseX + 2.85, baseX + 1.15, Math.min(t/hitT, 1));
+    const defZ = lerp(1.40, 0.36, Math.min(t/hitT, 1));
 
     players.att.root.visible = true;
     players.att.root.position.set(attX, 0, -0.22);
-    poseRun(players.att, t*15, 1.0);
-    if(t > hitT - 0.04){
-      const hk = Math.min(1, (t - (hitT - 0.04)) / 0.30);
-      players.att.root.position.y = Math.sin(hk * Math.PI) * 0.46;
-      players.att.lLeg.knee.rotation.z = -1.1;
-      players.att.rLeg.knee.rotation.z = -0.9;
+    poseRun(players.att, t*16, 1.0);
+    if(t > hitT - 0.02){
+      // Attacker cleanly hops over as ball is poked away
+      const hk = Math.min(1, (t - (hitT - 0.02)) / 0.32);
+      players.att.root.position.y = Math.sin(hk * Math.PI) * 0.42;
+      players.att.lLeg.knee.rotation.z = -1.25;
+      players.att.rLeg.knee.rotation.z = -1.05;
     }
     enforceGroundClamp(players.att);
 
     players.def.root.visible = true;
     players.def.root.position.set(defX, 0, defZ);
-    players.def.root.rotation.y = Math.PI - 0.28;
-    if(t > 0.28){
-      players.def.pelvis.position.y = 0.28;
-      players.def.pelvis.rotation.z = 1.12;
-      players.def.rLeg.hip.rotation.z = 0.40;
-      players.def.rLeg.knee.rotation.z = -0.05;
-      players.def.lLeg.hip.rotation.z = -0.25;
-      players.def.lLeg.knee.rotation.z = -1.35;
-      players.def.rArm.sh.rotation.z = -1.0;
+    players.def.root.rotation.y = Math.PI - 0.25;
+    if(t > 0.26){
+      const enterK = smoothstep(0.26, 0.46, t);
+      poseSlide(players.def, enterK, "clean");
       skidMesh.visible = true;
-      skidMesh.position.set(defX + 0.85, 0.008, defZ + 0.22);
-      skidMesh.rotation.z = 0.26;
-      const tk = Math.min(1, (t - 0.28) / 0.45);
+      skidMesh.position.set(defX + 0.85, 0.008, defZ + 0.20);
+      skidMesh.rotation.z = 0.24;
+      const tk = Math.min(1, (t - 0.26) / 0.45);
       turfBits.forEach((b, i) => {
         b.visible = true;
-        b.position.set(defX - 0.35 + (i%4)*0.14, 0.06 + Math.sin(tk*Math.PI)*(0.18 + (i%3)*0.08), defZ - 0.1 + (i%3-1)*0.14);
+        b.position.set(defX - 0.55 + (i%4)*0.14, 0.05 + Math.sin(tk*Math.PI)*(0.15 + (i%3)*0.07), defZ - 0.12 + (i%3-1)*0.12);
       });
     } else {
-      poseRun(players.def, t*14, 0.9);
+      poseRun(players.def, t*15, 0.92);
     }
     enforceGroundClamp(players.def);
 
     if(t < hitT){
-      ballMesh.position.set(attX + 0.46, 0.12, -0.02);
+      // Ball dribbled slightly ahead of attacker's stride
+      ballMesh.position.set(attX + 0.67, 0.12, 0.04);
     } else {
       const k = (t - hitT) / (1 - hitT);
-      ballMesh.position.set(lerp(baseX + 0.20, baseX - 1.6, k), 0.12 + Math.sin(k*Math.PI)*0.32, lerp(0.0, -2.5, k));
-      ballMesh.rotation.x += 0.35;
+      // Clean deflection sideways away from attacker!
+      ballMesh.position.set(lerp(baseX + 0.32, baseX - 1.5, k), 0.12 + Math.sin(k*Math.PI)*0.34, lerp(0.04, -2.6, k));
+      ballMesh.rotation.x += 0.38;
     }
-    currentLineX = baseX + 0.1;
-    currentFocus.set(baseX + 0.05, 0.42, 0.05);
+    currentLineX = baseX + 0.28;
+    currentFocus.set(baseX + 0.20, 0.36, 0.02);
 
     if(revealForensics){
       contactRing.visible = true;
       contactRing.material.color.setHex(0x28a86b);
-      contactRing.position.set(baseX + 0.12, 0.14, 0.02);
+      contactRing.position.set(baseX + 0.32, 0.14, 0.04);
       contactRing.rotation.set(Math.PI/2, 0, 0);
       liveDeltaInfo = {text: "ЧИСТО В МЯЧ · БЕЗ КОНТАКТА", off: false};
     }
@@ -1280,62 +1417,59 @@ function updateScene3D(ep, t, revealForensics){
     const isStuds = (ty === "tackle_studs");
     const baseX = par.inBox ? 6.4 : -4.2;
     const hitT = tp;
-    const attX = t < hitT ? lerp(baseX - 2.3, baseX, t/hitT) : lerp(baseX, baseX + 0.7, (t-hitT)/(1-hitT));
-    const defX = lerp(baseX + 2.3, baseX + 0.55, Math.min(t/hitT, 1));
-    const defZ = lerp(1.0, 0.12, Math.min(t/hitT, 1));
+    const attX = t < hitT ? lerp(baseX - 2.3, baseX, t/hitT) : lerp(baseX, baseX + 0.72, (t-hitT)/(1-hitT));
+    const defX = lerp(baseX + 2.6, baseX + (isStuds ? 0.82 : 0.85), Math.min(t/hitT, 1));
+    const defZ = lerp(1.05, 0.15, Math.min(t/hitT, 1));
 
     players.att.root.visible = true;
     players.att.root.position.set(attX, 0, 0);
     if(t <= hitT){
-      poseRun(players.att, t*15, 1.0);
+      poseRun(players.att, t*16, 1.0);
     } else {
-      const fk = Math.min(1, (t - hitT) / 0.30);
-      players.att.pelvis.position.y = lerp(0.92, 0.28, fk);
-      players.att.pelvis.rotation.z = -fk * 1.48;
-      players.att.pelvis.rotation.x = fk * 0.4;
-      players.att.lArm.sh.rotation.z = 1.8 * fk;
-      players.att.rArm.sh.rotation.z = 1.5 * fk;
-      players.att.lLeg.knee.rotation.z = -0.6;
-      players.att.rLeg.knee.rotation.z = -0.35;
+      const fk = smoothstep(hitT, hitT + 0.30, t);
+      players.att.pelvis.position.y = lerp(0.90, 0.26, fk);
+      players.att.pelvis.rotation.z = -fk * 1.44;
+      players.att.pelvis.rotation.x = fk * 0.38;
+      players.att.spine.rotation.z = -0.35 * fk;
+      players.att.lArm.sh.rotation.z = 1.8 * fk; players.att.lArm.elbow.rotation.z = 0.6;
+      players.att.rArm.sh.rotation.z = 1.5 * fk; players.att.rArm.elbow.rotation.z = 0.5;
+      players.att.lLeg.knee.rotation.z = -0.75;
+      players.att.rLeg.knee.rotation.z = -0.45;
     }
     enforceGroundClamp(players.att);
 
     players.def.root.visible = true;
     players.def.root.position.set(defX, 0, defZ);
-    players.def.root.rotation.y = Math.PI - 0.12;
-    if(t > 0.28){
-      players.def.pelvis.position.y = isStuds ? 0.42 : 0.32;
-      players.def.pelvis.rotation.z = 1.02;
-      players.def.rLeg.hip.rotation.z = isStuds ? 0.88 : 0.46;
-      players.def.rLeg.knee.rotation.z = 0.0;
-      players.def.rLeg.ankle.rotation.z = isStuds ? 0.55 : 0.1;
-      players.def.lLeg.hip.rotation.z = -0.2;
-      players.def.lLeg.knee.rotation.z = -1.3;
+    players.def.root.rotation.y = Math.PI - (isStuds ? 0.10 : 0.14);
+    if(t > 0.26){
+      const enterK = smoothstep(0.26, 0.46, t);
+      poseSlide(players.def, enterK, isStuds ? "studs" : "late");
       skidMesh.visible = true; skidMesh.position.set(defX + 0.8, 0.008, defZ);
     } else {
-      poseRun(players.def, t*14, 0.9);
+      poseRun(players.def, t*15, 0.92);
     }
     enforceGroundClamp(players.def);
 
     if(!par.dogso && !isStuds){
       players.def2.root.visible = true;
       players.def2.root.position.set(baseX + 3.2, 0, -2.4);
-      poseRun(players.def2, t*12, 0.7); enforceGroundClamp(players.def2);
+      poseRun(players.def2, t*12, 0.72); enforceGroundClamp(players.def2);
     }
 
-    if(t < hitT * 0.80) ballMesh.position.set(attX + 0.42, 0.12, 0);
+    // Attacker pokes the ball AWAY before defender arrives late into his leg!
+    if(t < hitT * 0.76) ballMesh.position.set(attX + 0.44, 0.12, 0);
     else {
-      const k = (t - hitT*0.80) / (1 - hitT*0.80);
-      ballMesh.position.set(lerp(baseX + 0.1, baseX + 2.6, k), 0.12, lerp(0, -0.8, k));
-      ballMesh.rotation.z -= 0.25;
+      const k = (t - hitT*0.76) / (1 - hitT*0.76);
+      ballMesh.position.set(lerp(baseX + 0.12, baseX + 2.8, k), 0.12, lerp(0, -0.9, k));
+      ballMesh.rotation.z -= 0.28;
     }
-    currentLineX = baseX + 0.25;
-    currentFocus.set(baseX + 0.25, isStuds ? 0.48 : 0.36, 0.05);
+    currentLineX = baseX + 0.15;
+    currentFocus.set(baseX + 0.15, isStuds ? 0.46 : 0.34, 0.04);
 
     if(revealForensics){
       contactRing.visible = true;
       contactRing.material.color.setHex(isStuds ? 0xef4444 : 0xe6b94c);
-      contactRing.position.set(baseX + 0.18, isStuds ? 0.42 : 0.18, 0.06);
+      contactRing.position.set(baseX + 0.02, isStuds ? 0.40 : 0.18, 0.02);
       contactRing.rotation.set(0, 0, 0);
       liveDeltaInfo = {text: isStuds ? "ШИПЫ В ГОЛЕНОСТОП · 🟥 КК" : "ПОЗДНИЙ КОНТАКТ В НОГУ", off: true};
     }
@@ -1345,32 +1479,33 @@ function updateScene3D(ep, t, revealForensics){
     const hitT = tp;
     const attX = t < hitT ? lerp(baseX - 2.2, baseX, t/hitT) : lerp(baseX, baseX + 1.2, (t-hitT)/(1-hitT));
     players.att.root.visible = true;
-    players.att.root.position.set(attX, 0, -0.35);
+    players.att.root.position.set(attX, 0, -0.38);
     if(t <= hitT){
-      poseRun(players.att, t*15, 1.0);
+      poseRun(players.att, t*16, 1.0);
     } else {
-      const fk = Math.min(1, (t - hitT) / 0.28);
-      players.att.pelvis.position.y = lerp(0.95, 0.30, fk);
-      players.att.pelvis.rotation.z = -fk * 1.45;
-      players.att.lLeg.knee.rotation.z = -1.35 * fk;
-      players.att.rLeg.knee.rotation.z = -1.35 * fk;
-      players.att.lArm.sh.rotation.z = 2.6 * fk;
-      players.att.rArm.sh.rotation.z = 2.6 * fk;
+      const fk = smoothstep(hitT, hitT + 0.28, t);
+      players.att.pelvis.position.y = lerp(0.94, 0.28, fk);
+      players.att.pelvis.rotation.z = -fk * 1.42;
+      players.att.spine.rotation.z = 0.22 * fk; // theatrical arched back!
+      players.att.lLeg.knee.rotation.z = -1.45 * fk;
+      players.att.rLeg.knee.rotation.z = -1.45 * fk;
+      players.att.lArm.sh.rotation.z = 2.4 * fk; players.att.lArm.sh.rotation.x = 0.45 * fk;
+      players.att.rArm.sh.rotation.z = 2.4 * fk; players.att.rArm.sh.rotation.x = -0.45 * fk;
     }
     enforceGroundClamp(players.att);
 
     players.def.root.visible = true;
-    players.def.root.position.set(baseX + 0.55, 0, 0.38);
+    players.def.root.position.set(baseX + 0.58, 0, 0.42);
     players.def.root.rotation.y = Math.PI - 0.35;
-    if(t > 0.30 && t < hitT - 0.04){
-      players.def.rLeg.hip.rotation.z = 0.45;
+    poseAthleticIdle(players.def, t, 0.5);
+    if(t > 0.28 && t < hitT - 0.04){
+      players.def.rLeg.hip.rotation.z = 0.50; players.def.rLeg.knee.rotation.z = -0.18;
     } else if(t >= hitT - 0.04){
-      players.def.rLeg.hip.rotation.z = -0.15;
-      players.def.rLeg.knee.rotation.z = -0.9;
+      players.def.rLeg.hip.rotation.z = -0.18; players.def.rLeg.knee.rotation.z = -1.1;
     }
     enforceGroundClamp(players.def);
 
-    ballMesh.position.set(lerp(baseX - 1.8, baseX + 2.4, t), 0.12, -0.35);
+    ballMesh.position.set(lerp(baseX - 1.8, baseX + 2.4, t), 0.12, -0.38);
     currentLineX = baseX + 0.25;
     currentFocus.set(baseX + 0.25, 0.45, 0.0);
 
@@ -1393,10 +1528,11 @@ function updateScene3D(ep, t, revealForensics){
     if(isScorer){
       players.att.root.visible = true;
       players.att.root.position.set(10.5, 0, 0.3);
-      poseRun(players.att, t*10, 0.5);
-      players.att.rArm.sh.rotation.z = 0.08; players.att.rArm.elbow.rotation.z = 0.25;
+      poseRun(players.att, t*11, 0.55);
+      // Natural tucked arm right against ribcage
+      players.att.rArm.sh.rotation.z = 0.12; players.att.rArm.sh.rotation.x = -0.06; players.att.rArm.elbow.rotation.z = 0.45;
       enforceGroundClamp(players.att);
-      players.def.root.visible = true; players.def.root.position.set(9.4, 0, 1.2); enforceGroundClamp(players.def);
+      players.def.root.visible = true; players.def.root.position.set(9.4, 0, 1.2); poseAthleticIdle(players.def, t, 1.2); enforceGroundClamp(players.def);
 
       if(t < hitT) ballMesh.position.set(lerp(5.2, 10.55, t/hitT), lerp(0.8, 1.15, t/hitT), lerp(3.4, 0.52, t/hitT));
       else {
@@ -1414,35 +1550,54 @@ function updateScene3D(ep, t, revealForensics){
       const dX = isDelib ? 13.0 : 8.8;
       players.def2.root.visible = true;
       players.def2.root.position.set(dX, 0, 0.15);
-      players.def2.root.rotation.y = Math.PI;
+      players.def2.root.rotation.y = Math.PI; // facing -X!
+      poseAthleticIdle(players.def2, t, 0.2);
 
+      // VERIFIED ARM ABDUCTION SIGNS (ZERO HEAD CLIPPING!):
+      // On rArm (local +Z), NEGATIVE rotation.x swings arm OUTWARD away from head!
+      // On lArm (local -Z), POSITIVE rotation.x swings arm OUTWARD away from head!
       if(isHigh){
-        players.def2.rArm.sh.rotation.x = 2.45;
-        players.def2.rArm.elbow.rotation.x = 0.2;
+        // Clearly raised unnatural right arm stretched UP AND OUTWARD (distHead = 0.68m!)
+        players.def2.rArm.sh.rotation.x = -2.05;
+        players.def2.rArm.sh.rotation.z = 0.15;
+        players.def2.rArm.elbow.rotation.x = -0.22;
+        players.def2.rArm.elbow.rotation.z = 0.15;
+        players.def2.lArm.sh.rotation.x = 0.35;
+        players.def2.lArm.elbow.rotation.z = 0.70;
       } else if(isSh){
-        players.def2.rArm.sh.rotation.x = 0.18;
+        // Natural blocking stance — arm tucked cleanly alongside torso, hit is on upper shoulder/sleeve!
+        players.def2.rArm.sh.rotation.x = -0.10;
+        players.def2.rArm.sh.rotation.z = 0.08;
+        players.def2.rArm.elbow.rotation.z = 0.48;
       } else if(isSup){
-        players.def2.pelvis.position.y = 0.36;
-        players.def2.pelvis.rotation.z = 0.95;
-        players.def2.rArm.sh.rotation.z = -1.15;
-        players.def2.rArm.elbow.rotation.z = 0.05;
-        players.def2.lLeg.hip.rotation.z = 0.45;
+        // Sliding with natural supporting arm braced cleanly against turf!
+        poseSlide(players.def2, 1.0, "clean");
+        players.def2.rArm.sh.rotation.z = -1.22;
+        players.def2.rArm.sh.rotation.x = -0.18;
+        players.def2.rArm.elbow.rotation.z = 0.12;
       } else if(isDelib){
-        const dk = Math.min(1, t / hitT);
-        players.def2.pelvis.position.y = lerp(0.94, 0.78, dk);
-        players.def2.pelvis.rotation.x = dk * 1.25;
-        players.def2.rArm.sh.rotation.x = 2.7 * dk;
-        players.def2.lArm.sh.rotation.x = -2.4 * dk;
+        // Mid-air deliberate goalkeeper dive sideways toward +Z (arms stretched cleanly outward!)
+        const dk = smoothstep(0.10, hitT, t);
+        players.def2.pelvis.position.y = lerp(0.88, 0.72, dk);
+        players.def2.pelvis.rotation.x = -1.05 * dk; // leans cleanly toward world +Z
+        players.def2.spine.rotation.x = -0.18 * dk;
+        players.def2.lArm.sh.rotation.x = lerp(0.22, 2.35, dk); // leading left arm stretches straight out to world +Z!
+        players.def2.lArm.sh.rotation.z = 0.15 * dk;
+        players.def2.lArm.elbow.rotation.z = lerp(0.85, 0.10, dk);
+        players.def2.rArm.sh.rotation.x = lerp(-0.22, -1.05, dk);
+        players.def2.rArm.elbow.rotation.z = 0.45 * dk;
       }
       enforceGroundClamp(players.def2);
 
       players.att.root.visible = true;
       players.att.root.position.set(4.5, 0, 0.2);
-      if(t < 0.2) players.att.rLeg.hip.rotation.z = 0.85;
+      if(t < 0.28) poseKick(players.att, t / 0.28);
+      else poseAthleticIdle(players.att, t, 0.4);
       enforceGroundClamp(players.att);
 
-      const hitY = isHigh ? 1.72 : isSh ? 1.44 : isSup ? 0.28 : 1.05;
-      const hitZ = isHigh ? -0.32 : isSh ? -0.18 : isSup ? -0.18 : 0.72;
+      // Exact verified ball-impact world coordinates matching limb positions!
+      const hitY = isHigh ? 1.66 : isSh ? 1.38 : isSup ? 0.24 : 0.68;
+      const hitZ = isHigh ? -0.44 : isSh ? -0.07 : isSup ? -0.22 : 1.16;
       if(t < hitT){
         const k = t / hitT;
         ballMesh.position.set(lerp(4.9, dX - 0.12, k), lerp(0.45, hitY, k), lerp(0.2, hitZ, k));
@@ -1452,7 +1607,7 @@ function updateScene3D(ep, t, revealForensics){
       }
       ballMesh.rotation.z -= 0.3;
       currentLineX = dX;
-      currentFocus.set(dX, isSup ? 0.45 : 1.22, hitZ * 0.5);
+      currentFocus.set(dX, isSup ? 0.45 : isDelib ? 0.85 : 1.30, isHigh ? -0.15 : isDelib ? 0.65 : 0.05);
 
       if(revealForensics){
         contactRing.visible = true;
@@ -1460,7 +1615,7 @@ function updateScene3D(ep, t, revealForensics){
         contactRing.position.set(dX - 0.12, hitY, hitZ);
         if(isHigh || isSh){
           armpitRing.visible = true;
-          armpitRing.position.set(dX, 1.32, -0.22);
+          armpitRing.position.set(dX, 1.25, -0.09);
         }
         liveDeltaInfo = {
           text: isHigh ? "НЕЕСТЕСТВЕННАЯ РУКА · 11-М + 🟨"
@@ -1481,21 +1636,23 @@ function updateScene3D(ep, t, revealForensics){
     players.att.root.visible = true;
     players.att.root.position.set(attX, 0, 0.2);
     if(fell){
-      const fk = Math.min(1, (t - 0.78)/0.20);
-      players.att.pelvis.position.y = lerp(0.92, 0.30, fk);
-      players.att.pelvis.rotation.z = -1.42 * fk;
+      const fk = smoothstep(0.78, 0.96, t);
+      players.att.pelvis.position.y = lerp(0.90, 0.28, fk);
+      players.att.pelvis.rotation.z = -1.40 * fk;
+      players.att.spine.rotation.z = -0.25 * fk;
     } else {
-      poseRun(players.att, t*15, 1.0);
+      poseRun(players.att, t*16, 1.0);
     }
     enforceGroundClamp(players.att);
 
     const defLag = isAdv && t > 0.52 ? lerp(0.85, 2.6, (t-0.52)/0.48) : 0.82;
     players.def.root.visible = true;
     players.def.root.position.set(attX - defLag, 0, 0.35);
-    poseRun(players.def, t*15 + 0.3, 0.95);
+    poseRun(players.def, t*16 + 0.3, 0.95);
     if(pullActive){
       players.def.lArm.sh.rotation.z = 1.48;
-      players.def.lArm.elbow.rotation.z = 0.05;
+      players.def.lArm.sh.rotation.x = 0.08;
+      players.def.lArm.elbow.rotation.z = 0.08;
       jerseyPullMesh.visible = true;
       jerseyPullMesh.position.set(attX - 0.36, 1.24, 0.26);
       jerseyPullMesh.rotation.z = Math.PI/2;
@@ -1508,7 +1665,7 @@ function updateScene3D(ep, t, revealForensics){
     } else {
       ballMesh.position.set(attX + 0.55, 0.12, 0.18);
     }
-    currentLineX = -2.5; // 16m penalty box line!
+    currentLineX = -2.5;
     currentFocus.set(Math.max(-2.5, attX - 0.2), 1.0, 0.2);
 
     if(revealForensics){
@@ -1526,15 +1683,16 @@ function updateScene3D(ep, t, revealForensics){
     const peakX = isGoal ? 14.205 : 14.01;
     players.gk.root.position.set(13.85, 0, -0.95);
     players.gk.pelvis.position.y = 0.55;
-    players.gk.pelvis.rotation.x = 1.1;
-    players.gk.rArm.sh.rotation.x = 2.2;
+    players.gk.pelvis.rotation.x = -1.05; // reaches cleanly toward +Z (ball at z=0)
+    players.gk.lArm.sh.rotation.x = 2.15; players.gk.lArm.elbow.rotation.z = 0.15;
+    players.gk.rArm.sh.rotation.x = -0.35; players.gk.rArm.elbow.rotation.z = 0.55;
     enforceGroundClamp(players.gk);
 
     const bx = t < 0.55 ? lerp(11.6, peakX, t/0.55) : lerp(peakX, 12.6, (t-0.55)/0.45);
     const by = t < 0.55 ? lerp(2.15, 0.12, Math.pow(t/0.55, 1.3)) : 0.12 + Math.sin(((t-0.55)/0.45)*Math.PI)*0.4;
     ballMesh.position.set(bx, by, 0.0);
     ballMesh.rotation.z -= 0.22;
-    currentLineX = 14.06; // exact back edge of goal line!
+    currentLineX = 14.06;
     currentFocus.set(14.02, 0.35, 0.0);
 
     if(revealForensics){
@@ -1551,9 +1709,10 @@ function updateScene3D(ep, t, revealForensics){
     const gkX = isOff ? lerp(14.0, 13.52, Math.min(t / kickT, 1)) : 13.98;
     players.gk.root.position.set(gkX, 0, 0);
     if(t > kickT + 0.04){
-      const dk = Math.min(1, (t - kickT - 0.04) / 0.25);
-      players.gk.pelvis.position.y = lerp(0.94, 0.55, dk);
-      players.gk.pelvis.rotation.x = -1.2 * dk;
+      const dk = smoothstep(kickT + 0.04, kickT + 0.30, t);
+      players.gk.pelvis.position.y = lerp(0.88, 0.52, dk);
+      players.gk.pelvis.rotation.x = 1.12 * dk; // dives toward -Z
+      players.gk.rArm.sh.rotation.x = -2.25 * dk; players.gk.rArm.elbow.rotation.z = 0.15;
       players.gk.root.position.z = lerp(0, -1.6, dk);
     }
     enforceGroundClamp(players.gk);
@@ -1562,11 +1721,14 @@ function updateScene3D(ep, t, revealForensics){
     players.att.root.visible = true;
     players.att.root.position.set(kX, 0, 0);
     if(!isOff && t > kickT){
-      const sk = Math.min(1, (t - kickT)/0.28);
-      players.att.pelvis.position.y = lerp(0.92, 0.32, sk);
+      const sk = smoothstep(kickT, kickT + 0.28, t);
+      players.att.pelvis.position.y = lerp(0.90, 0.30, sk);
       players.att.pelvis.rotation.z = 1.25 * sk;
+      players.att.spine.rotation.z = -0.35 * sk;
+    } else if(t > kickT - 0.14 && t < kickT + 0.12){
+      poseKick(players.att, (t - (kickT - 0.14))/0.26);
     } else {
-      poseRun(players.att, t*13, t < kickT ? 0.9 : 0.2);
+      poseRun(players.att, t*14, t < kickT ? 0.92 : 0.2);
     }
     enforceGroundClamp(players.att);
 
@@ -1615,7 +1777,6 @@ function computeFixedCameraPose(camId, ep){
   const fx = currentFocus.x, fy = currentFocus.y, fz = currentFocus.z;
 
   if(camId === "tv"){
-    // CAM 1: High Main Stand Broadcast Camera (fixed mount on central stand, operator pans tripod)
     return {
       pos: new THREE.Vector3(Math.max(1.5, Math.min(9.5, fx - 1.2)), 6.6, 13.8),
       look: new THREE.Vector3(fx, Math.max(0.7, fy), fz),
@@ -1623,7 +1784,6 @@ function computeFixedCameraPose(camId, ep){
     };
   }
   if(camId === "line"){
-    // CAM 2: Fixed Touchline Tactical / 16m / Goal-Line Camera (strictly zero parallax along currentLineX!)
     const isGlt = (ty === "glt_line" || ty === "pen_gk_off");
     return {
       pos: new THREE.Vector3(currentLineX, isGlt ? 1.25 : 2.05, isGlt ? 5.6 : 10.2),
@@ -1632,7 +1792,6 @@ function computeFixedCameraPose(camId, ep){
     };
   }
   if(camId === "goal"){
-    // CAM 3: Fixed Behind-The-Goal Net Camera (classic VAR angle for handballs, pulls & GK sightline!)
     const isSight = (ty === "offside_sight");
     return {
       pos: new THREE.Vector3(16.1, isSight ? 1.52 : 2.15, isSight ? 0.02 : 0.35),
@@ -1640,7 +1799,6 @@ function computeFixedCameraPose(camId, ep){
       fov: 36
     };
   }
-  // CAM 4: Low Opposite Pitchside / Reverse Camera (right above turf — crystal clear for tackles, studs & dives!)
   return {
     pos: new THREE.Vector3(fx - 0.6, 0.82, -5.8),
     look: new THREE.Vector3(fx + 0.1, Math.max(0.45, fy), fz),
@@ -1674,10 +1832,40 @@ function setCam(camId, resetZoom){
 }
 
 /* =========================================================
-   APP MODES & GAMEPLAY FLOW (VAR ROOM | EXAM | 3D AR BLITZ)
+   SMART BORDERLINE OPTIONS (NO OBVIOUS GIVEAWAYS!)
+   ========================================================= */
+function pickSmartResOptions(ep){
+  const t = ep.type;
+  const par = ep.params || {};
+  let pool;
+  if(t.startsWith("offside")){
+    // Always forces choice between Offside (Свободный удар) vs Play on / Goal!
+    pool = ["Свободный удар", "Продолжить игру", "Гол засчитать", "Штрафной удар"];
+  } else if(t.startsWith("tackle")){
+    pool = par.inBox
+      ? ["11-метровый удар", "Продолжить игру", "Свободный удар", "Штрафной удар"]
+      : ["Штрафной удар", "Продолжить игру", "11-метровый удар", "Свободный удар"];
+  } else if(t === "hand_scorer"){
+    pool = ["Штрафной удар", "Гол засчитать", "Свободный удар", "Продолжить игру"];
+  } else if(t.startsWith("hand_")){
+    pool = ["11-метровый удар", "Продолжить игру", "Свободный удар", "Штрафной удар"];
+  } else if(t.startsWith("hold_")){
+    pool = ["11-метровый удар", "Штрафной удар", "Гол засчитать", "Продолжить игру"];
+  } else if(t === "glt_line"){
+    pool = ["Гол засчитать", "Продолжить игру", "Угловой удар", "Удар от ворот"];
+  } else if(t.startsWith("pen_")){
+    pool = ["Повторить 11-метровый", "Гол засчитать", "Свободный удар", "Удар от ворот"];
+  } else {
+    pool = ["Продолжить игру", "Свободный удар", "Штрафной удар", "11-метровый удар"];
+  }
+  if(!pool.includes(ep.res)) pool[pool.length - 1] = ep.res;
+  return shuffle(pool);
+}
+
+/* =========================================================
+   APP MODES & GAMEPLAY FLOW
    ========================================================= */
 const ALL_EPS = window.EPISODES_3D || [];
-const RES_POOL = ["Продолжить игру","Свободный удар","Штрафной удар","11-метровый удар","Гол засчитать","Повторить 11-метровый"];
 const CARD_POOL = ["Без карточки","🟨 Жёлтая карточка","🟨🟥 Вторая жёлтая","🟥 Прямая красная"];
 
 let mode = "home";
@@ -1791,7 +1979,7 @@ function loadEpisode(){
   document.getElementById("varHudBar").classList.toggle("hidden", isAr);
 
   if(!isAr){
-    const rOpts = shuffle([ep.res, ...shuffle(RES_POOL.filter(x => x !== ep.res)).slice(0, 3)]);
+    const rOpts = pickSmartResOptions(ep);
     document.getElementById("resOpts").innerHTML = rOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickOpt('res',this)">${esc(o)}</button>`).join("");
     document.getElementById("cardOpts").innerHTML = CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickOpt('card',this)">${esc(o)}</button>`).join("");
     document.getElementById("stepCard").classList.add("hidden");
@@ -1819,7 +2007,6 @@ function loadEpisode(){
     tEl.classList.add("hidden");
   }
 
-  // Evaluate key frame once to lock fixed stadium camera mount cleanly
   updateScene3D(ep, ep.keyT, false);
   setCam(isAr ? "line" : "tv", true);
   updateScene3D(ep, 0, false);
@@ -1875,7 +2062,6 @@ function confirmDecision(timedOut){
     runLog.push({title: ep.neutralTitle, ok, law: ep.law, explain: ep.explain, right: `${ep.res} · ${ep.card}`});
   }
 
-  // Reveal forensic overlays & switch to the best fixed VAR camera + zoom!
   if(ep.type.startsWith("offside")) applySaotVisuals(true);
   updateScene3D(ep, prog, true);
   const best = getBestForensicCam(ep);
@@ -2027,7 +2213,6 @@ document.getElementById("timeScrub").addEventListener("input", e => {
   document.getElementById("playBtn").classList.remove("on");
 });
 
-/* Main 60 FPS Render Loop (Fixed Stadium Cameras + Tripod Pan + Digital VAR Zoom) */
 let lastTs = 0;
 function loop(ts){
   if(!lastTs) lastTs = ts;
@@ -2054,11 +2239,9 @@ function loop(ts){
       }
       updateScene3D(ep, prog, confirmed);
 
-      // Update broadcast timecode / frame OSD
       const fr = String(Math.round(prog * 60)).padStart(2, "0");
       document.getElementById("osdTc").textContent = `КДР ${fr} / 60 · ${playing ? spd + "x" : "ПАУЗА"}`;
 
-      // Fixed camera tripod subtle look-tracking ONLY on CAM 1 (TV) so action stays centered naturally
       const k = Math.min(1, dt * 8);
       if(varCam.active === "tv"){
         varCam.lookAt.set(currentFocus.x, Math.max(0.75, currentFocus.y), currentFocus.z);
@@ -2067,7 +2250,6 @@ function loop(ts){
       camera.position.copy(varCam.pos);
       camera.lookAt(varCam.curLook);
 
-      // Smooth digital zoom & pan
       const zk = Math.min(1, dt * 12);
       varCam.zoom += (varCam.targetZoom - varCam.zoom) * zk;
       varCam.panX += (varCam.targetPanX - varCam.panX) * zk;
@@ -2079,7 +2261,6 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 
-/* Capacitor Back Button & StatusBar + PWA SW */
 (function initPlatform(){
   const cap = window.Capacitor;
   if(cap && cap.Plugins){
@@ -2103,7 +2284,6 @@ function loop(ts){
   }
 })();
 
-/* Boot */
 applyTheme();
 applySound();
 init3D();

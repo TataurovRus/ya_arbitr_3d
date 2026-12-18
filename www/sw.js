@@ -1,5 +1,5 @@
-/* Ya-Arbitr 3D Offline Service Worker (v1.1.0) */
-const CACHE_NAME = "ya-arbitr-3d-cache-v1.1.0";
+/* Ya-Arbitr 3D Offline Service Worker (v1.2.0) */
+const CACHE_NAME = "ya-arbitr-3d-cache-v1.2.0";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
