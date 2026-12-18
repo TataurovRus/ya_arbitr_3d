@@ -1,7 +1,7 @@
 {
   "name": "ya-arbitr-3d",
-  "version": "1.0.0",
-  "description": "Я — Арбитр 3D: симулятор ВАР-комнаты и SAOT по Правилам игры IFAB 2026/27",
+  "version": "2.0.0",
+  "description": "Я — Арбитр 3D: симулятор ВАР-комнаты, ночной стадион и модели Mixamo по Правилам игры IFAB 2026/27",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.2.0",
@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^6.2.0"
+    "@capacitor/cli": "^6.2.0",
+    "esbuild": "^0.24.0"
   }
 }
