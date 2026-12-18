@@ -45,7 +45,14 @@ jobs:
       - name: Install dependencies & bundle offline Three.js + FBXLoader + SkeletonUtils
         run: |
           npm install
-          node -e "const fs=require('fs'); fs.writeFileSync('three-entry.js', "import * as THREE from 'three';\nimport { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';\nimport * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';\nwindow.THREE = THREE;\nwindow.FBXLoader = FBXLoader;\nwindow.SkeletonUtils = SkeletonUtils;\n");"
+          cat <<'EOF' > three-entry.js
+          import * as THREE from 'three';
+          import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+          import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+          window.THREE = THREE;
+          window.FBXLoader = FBXLoader;
+          window.SkeletonUtils = SkeletonUtils;
+          EOF
           npx esbuild three-entry.js --bundle --minify --format=iife --outfile=www/three-bundle.js
           rm -f three-entry.js
           mkdir -p assets
@@ -138,7 +145,14 @@ jobs:
       - name: Bundle Three.js + FBXLoader + SkeletonUtils into www/
         run: |
           npm install
-          node -e "const fs=require('fs'); fs.writeFileSync('three-entry.js', "import * as THREE from 'three';\nimport { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';\nimport * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';\nwindow.THREE = THREE;\nwindow.FBXLoader = FBXLoader;\nwindow.SkeletonUtils = SkeletonUtils;\n");"
+          cat <<'EOF' > three-entry.js
+          import * as THREE from 'three';
+          import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+          import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+          window.THREE = THREE;
+          window.FBXLoader = FBXLoader;
+          window.SkeletonUtils = SkeletonUtils;
+          EOF
           npx esbuild three-entry.js --bundle --minify --format=iife --outfile=www/three-bundle.js
           rm -f three-entry.js
 
