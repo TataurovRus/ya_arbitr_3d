@@ -34,17 +34,20 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-3d-${{ runner.os }}-${{ hashFiles('package.json') }}
+          key: gradle-3d-v2-${{ runner.os }}-${{ hashFiles('package.json') }}
           restore-keys: |
+            gradle-3d-v2-${{ runner.os }}-
             gradle-3d-${{ runner.os }}-
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install dependencies & bundle offline Three.js
+      - name: Install dependencies & bundle offline Three.js + FBXLoader + SkeletonUtils
         run: |
           npm install
-          cp node_modules/three/build/three.min.js www/three.min.js
+          node -e "const fs=require('fs'); fs.writeFileSync('three-entry.js', "import * as THREE from 'three';\nimport { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';\nimport * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';\nwindow.THREE = THREE;\nwindow.FBXLoader = FBXLoader;\nwindow.SkeletonUtils = SkeletonUtils;\n");"
+          npx esbuild three-entry.js --bundle --minify --format=iife --outfile=www/three-bundle.js
+          rm -f three-entry.js
           mkdir -p assets
           cp www/icon-512.png assets/icon.png
 
@@ -73,8 +76,8 @@ jobs:
           bfile = 'android/app/build.gradle'
           with open(bfile, 'r', encoding='utf-8') as f:
               btxt = f.read()
-          btxt = re.sub(r'versionCode\s+\d+', 'versionCode 1', btxt)
-          btxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.0.0"', btxt)
+          btxt = re.sub(r'versionCode\s+\d+', 'versionCode 2', btxt)
+          btxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "2.0.0"', btxt)
           with open(bfile, 'w', encoding='utf-8') as f:
               f.write(btxt)
 
@@ -102,7 +105,7 @@ jobs:
               mtxt = mtxt.replace('<application', '<application android:allowBackup="false"')
           with open(mfile, 'w', encoding='utf-8') as f:
               f.write(mtxt)
-          print("Android 3D configuration updated cleanly.")
+          print("Android 3D v2.0 configuration updated cleanly.")
           PY
 
       - name: Build Debug APK (for phone testing)
@@ -132,10 +135,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Copy Three.js into www/
+      - name: Bundle Three.js + FBXLoader + SkeletonUtils into www/
         run: |
-          npm install three@0.149.0 --no-save
-          cp node_modules/three/build/three.min.js www/three.min.js
+          npm install
+          node -e "const fs=require('fs'); fs.writeFileSync('three-entry.js', "import * as THREE from 'three';\nimport { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';\nimport * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';\nwindow.THREE = THREE;\nwindow.FBXLoader = FBXLoader;\nwindow.SkeletonUtils = SkeletonUtils;\n");"
+          npx esbuild three-entry.js --bundle --minify --format=iife --outfile=www/three-bundle.js
+          rm -f three-entry.js
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
